@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
+*.log
+desktop.ini
+/Screenshot 2026-12-21 174107.png
+/Screenshot 2026-12-21 174202.png
+/public/gadgets/BT.htm

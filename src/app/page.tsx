@@ -1,0 +1,27 @@
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { HeroSection } from "@/components/home/HeroSection";
+import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { PromotionalShowcase } from "@/components/home/PromotionalShowcase";
+import { PopularProducts } from "@/components/home/PopularProducts";
+import { SpecialOffers } from "@/components/home/SpecialOffers";
+import { WhyShopWithUs } from "@/components/home/WhyShopWithUs";
+import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { Footer } from "@/components/layout/Footer";
+
+export default function Home() {
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <HeroSection />
+        <FeaturedProducts />
+        <PromotionalShowcase />
+        <PopularProducts />
+        <SpecialOffers />
+        <WhyShopWithUs />
+        <NewsletterSection />
+      </main>
+      <Footer />
+    </>
+  );
+}
