@@ -1,135 +1,87 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { ShowcaseProduct } from "./ShowcaseProduct";
+import type { ShowcaseProductConfig } from "./ShowcaseProduct";
 
-const heroProducts = [
+const heroProducts: ShowcaseProductConfig[] = [
   {
-    id: "all-gadgets",
-    name: "MAYDO electronics collection",
-    image: "/gadgets/allgadgets.svg",
-    x: 50,
-    bottom: 238,
-    desktopBottom: 278,
-    width: 650,
-    height: 314,
-    zIndex: 9,
-  },
-  {
-    id: "jbl-headphones",
-    name: "JBL headphones",
-    image: "/gadgets/jblhearphones.svg",
-    x: 50,
-    bottom: 220,
-    desktopBottom: 332,
-    width: 330,
-    height: 280,
-    zIndex: 9,
-    rotation: -7,
-  },
-  {
-    id: "iphone",
-    name: "Premium smartphone",
-    image: "/gadgets/iphone18promax.svg",
-    x: 50,
-    bottom: 210,
-    desktopBottom: 326,
-    width: 292,
-    height: 300,
-    zIndex: 9,
-    rotation: 2,
+    id: "macbook",
+    name: "MacBook laptop",
+    image: "/gadgets/macbooklaptops.svg",
+    x: 77,
+    bottom: 206,
+    width: 300,
+    height: 170,
+    zIndex: 2,
+    rotation: -3,
+    mobile: { x: 66, bottom: 420, width: 270, height: 160 },
   },
   {
     id: "samsung-phones",
     name: "Samsung smartphone collection",
     image: "/gadgets/samsungphones.svg",
-    x: 50,
-    bottom: 212,
-    desktopBottom: 328,
-    width: 360,
-    height: 270,
-    zIndex: 9,
+    x: 72,
+    bottom: 150,
+    width: 336,
+    height: 190,
+    zIndex: 5,
     rotation: 1,
+    mobile: { x: 66, bottom: 382, width: 290, height: 180 },
   },
   {
-    id: "oraimo-earbuds",
-    name: "Oraimo wireless earbuds",
-    image: "/gadgets/oraimoearpods.svg",
-    x: 50,
-    bottom: 206,
-    desktopBottom: 318,
-    width: 300,
-    height: 230,
-    zIndex: 10,
-    rotation: -2,
-    reflection: true,
+    id: "jbl-headphones",
+    name: "JBL headphones",
+    image: "/gadgets/jblhearphones.svg",
+    x: 20,
+    bottom: 128,
+    width: 245,
+    height: 278,
+    zIndex: 6,
+    rotation: -6,
+    mobile: { x: 37, bottom: 346, width: 290, height: 270 },
+  },
+  {
+    id: "iphone",
+    name: "Premium smartphone",
+    image: "/gadgets/iphone18promax.svg",
+    x: 51,
+    bottom: 112,
+    width: 258,
+    height: 330,
+    zIndex: 8,
+    rotation: 3,
+    mobile: { x: 54, bottom: 310, width: 270, height: 300 },
   },
   {
     id: "smartwatch",
     name: "Smartwatch",
     image: "/gadgets/clockwatch.svg",
-    x: 50,
-    bottom: 214,
-    desktopBottom: 326,
-    width: 258,
-    height: 270,
+    x: 34,
+    bottom: 24,
+    width: 145,
+    height: 145,
     zIndex: 9,
-    rotation: 7,
+    rotation: 6,
+    mobile: { x: 42, bottom: 445, width: 155, height: 155 },
   },
   {
-    id: "macbook",
-    name: "MacBook laptops",
-    image: "/gadgets/macbooklaptops.svg",
-    x: 50,
-    bottom: 210,
-    desktopBottom: 326,
-    width: 460,
-    height: 260,
-    zIndex: 9,
+    id: "oraimo-earbuds",
+    name: "Oraimo wireless earbuds with charging case",
+    image: "/gadgets/oraimoearpods.svg",
+    x: 75,
+    bottom: 23,
+    width: 150,
+    height: 150,
+    zIndex: 10,
+    rotation: -3,
+    mobile: { x: 69, bottom: 445, width: 165, height: 165 },
   },
 ];
 
 export function HeroProductShowcase() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [slideRun, setSlideRun] = useState(0);
-
-  useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) return;
-
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % heroProducts.length);
-    }, 5600);
-
-    return () => window.clearInterval(timer);
-  }, [slideRun]);
-
-  const selectSlide = (index: number) => {
-    setActiveIndex(index);
-    setSlideRun((current) => current + 1);
-  };
-
   return (
-    <div className="hero-product-showcase" aria-label="Featured electronics slideshow" aria-live="polite">
+    <div className="hero-product-showcase" role="group" aria-label="MAYDO product showcase">
       {heroProducts.map((product) => (
-        <ShowcaseProduct
-          key={product.id}
-          product={product}
-          active={product.id === heroProducts[activeIndex].id}
-        />
+        <ShowcaseProduct key={product.id} product={product} />
       ))}
-      <div className="showcase-slide-dots" aria-label="Choose featured gadget">
-        {heroProducts.map((slide, index) => (
-          <button
-            key={slide.id}
-            type="button"
-            className={index === activeIndex ? "active" : ""}
-            aria-label={`Show ${slide.name}`}
-            aria-current={index === activeIndex ? "true" : undefined}
-            onClick={() => selectSlide(index)}
-          />
-        ))}
-      </div>
     </div>
   );
 }
