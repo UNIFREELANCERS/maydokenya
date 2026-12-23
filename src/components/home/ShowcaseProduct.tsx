@@ -16,6 +16,7 @@ export interface ShowcaseProductConfig {
     bottom: number;
     width: number;
     height: number;
+    hidden?: boolean;
   };
 }
 
@@ -34,7 +35,7 @@ export function ShowcaseProduct({ product }: { product: ShowcaseProductConfig })
   } as CSSProperties;
 
   return (
-    <div className="showcase-product" style={style}>
+    <div className="showcase-product" data-mobile-hidden={product.mobile.hidden || undefined} style={style}>
       <span className="showcase-product-shadow" aria-hidden="true" />
       <Image
         src={product.image}

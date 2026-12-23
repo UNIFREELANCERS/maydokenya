@@ -12,7 +12,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 170,
     zIndex: 2,
     rotation: -3,
-    mobile: { x: 66, bottom: 420, width: 270, height: 160 },
+    mobile: { x: 66, bottom: 420, width: 270, height: 160, hidden: true },
   },
   {
     id: "samsung-phones",
@@ -24,7 +24,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 190,
     zIndex: 5,
     rotation: 1,
-    mobile: { x: 66, bottom: 382, width: 290, height: 180 },
+    mobile: { x: 66, bottom: 382, width: 290, height: 180, hidden: true },
   },
   {
     id: "jbl-headphones",
@@ -36,7 +36,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 278,
     zIndex: 6,
     rotation: -6,
-    mobile: { x: 37, bottom: 346, width: 290, height: 270 },
+    mobile: { x: 35, bottom: 110, width: 220, height: 260 },
   },
   {
     id: "iphone",
@@ -48,7 +48,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 330,
     zIndex: 8,
     rotation: 3,
-    mobile: { x: 54, bottom: 310, width: 270, height: 300 },
+    mobile: { x: 69, bottom: 310, width: 220, height: 260 },
   },
   {
     id: "smartwatch",
@@ -60,7 +60,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 145,
     zIndex: 9,
     rotation: 6,
-    mobile: { x: 42, bottom: 445, width: 155, height: 155 },
+    mobile: { x: 34, bottom: 30, width: 145, height: 145 },
   },
   {
     id: "oraimo-earbuds",
@@ -72,7 +72,7 @@ const heroProducts: ShowcaseProductConfig[] = [
     height: 150,
     zIndex: 10,
     rotation: -3,
-    mobile: { x: 69, bottom: 445, width: 165, height: 165 },
+    mobile: { x: 76, bottom: 20, width: 150, height: 150 },
   },
 ];
 

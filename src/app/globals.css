@@ -171,20 +171,21 @@ svg { width: 20px; height: 20px; }
   .hero-actions .button-secondary { display: none; }
   .hero-trust { margin-top: 12px; max-width: 170px; font-size: 9px; }
   .hero-visual { height: 500px; }
-  .showroom-environment { width: 520px; height: 610px; bottom: 230px; transform: translateX(-50%) scale(.4); }
+  .showroom-environment { width: min(520px, 85vw); height: 610px; bottom: 200px; transform: translateX(-50%) scale(.46); }
   .showcase-product { left: var(--product-mobile-x); bottom: var(--product-mobile-bottom); width: var(--product-mobile-width); height: var(--product-mobile-height); }
+  .showcase-product[data-mobile-hidden="true"] { display: none; }
 }
 
 @media (max-width: 400px) {
-  .showroom-environment { transform: translateX(-50%) scale(.38); }
+  .showroom-environment { transform: translateX(-50%) scale(.44); }
 }
 
 @media (max-width: 360px) {
-  .showroom-environment { transform: translateX(-50%) scale(.36); }
+  .showroom-environment { transform: translateX(-50%) scale(.42); }
 }
 
 @media (max-width: 340px) {
-  .showroom-environment { transform: translateX(-50%) scale(.32); }
+  .showroom-environment { transform: translateX(-50%) scale(.4); }
 }
 
 .category-showcase, .featured-products, .popular-products { padding: 88px 0; }
