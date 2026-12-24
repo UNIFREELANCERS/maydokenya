@@ -231,7 +231,6 @@ export function HeroSection() {
               </Link>
               <Link href="/shop" className="button button-secondary">Shop All Products</Link>
             </div>
-            <div className="hero-trust">Thoughtfully selected tech for everyday life</div>
           </div>
 
           <div className="hero-slider-controls" role="group" aria-label="Slideshow controls">
