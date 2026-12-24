@@ -146,13 +146,13 @@ export function HeroSection() {
     }
   };
 
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
     const touch = event.touches[0];
     if (touch) touchStartX.current = touch.clientX;
     setIsPointerInside(true);
   };
 
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+  const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
     const startX = touchStartX.current;
     touchStartX.current = null;
     setIsPointerInside(false);
@@ -186,6 +186,12 @@ export function HeroSection() {
       onMouseLeave={() => setIsPointerInside(false)}
       onFocusCapture={() => setHasFocus(true)}
       onBlurCapture={handleBlurCapture}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => {
+        touchStartX.current = null;
+        setIsPointerInside(false);
+      }}
     >
       <div className="container hero-inner">
         <div className="hero-visual">
@@ -193,12 +199,6 @@ export function HeroSection() {
             className="hero-product-stage"
             role="group"
             aria-label={`Featured ${activeSlide.category.toLowerCase()} product`}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            onTouchCancel={() => {
-              touchStartX.current = null;
-              setIsPointerInside(false);
-            }}
           >
             <div className="hero-product-frame" style={heroProductStyle} key={activeSlide.id}>
               <Image
