@@ -18,6 +18,7 @@ interface HeroSlide {
   imageAlt: string;
   mobileImageWidth: string;
   mobileImageHeight: string;
+  mobileImageScale?: number;
   background: string;
   theme: "light" | "dark";
 }
@@ -25,6 +26,7 @@ interface HeroSlide {
 interface HeroProductStyle extends CSSProperties {
   "--mobile-product-width": string;
   "--mobile-product-height": string;
+  "--mobile-product-scale": string;
 }
 
 const heroSlides: HeroSlide[] = [
@@ -38,8 +40,8 @@ const heroSlides: HeroSlide[] = [
     href: "/gadgets",
     image: "/gadgets/redmiphone.svg",
     imageAlt: "Redmi smartphone shown from the front and back",
-    mobileImageWidth: "74%",
-    mobileImageHeight: "94%",
+    mobileImageWidth: "90%",
+    mobileImageHeight: "92%",
     background: "#FCE8F1",
     theme: "light",
   },
@@ -53,7 +55,7 @@ const heroSlides: HeroSlide[] = [
     href: "/audio",
     image: "/gadgets/jblhearphones.svg",
     imageAlt: "JBL over-ear headphones",
-    mobileImageWidth: "94%",
+    mobileImageWidth: "100%",
     mobileImageHeight: "96%",
     background: "#F8DCE8",
     theme: "light",
@@ -68,7 +70,7 @@ const heroSlides: HeroSlide[] = [
     href: "/smart-devices",
     image: "/gadgets/clockwatch.svg",
     imageAlt: "Smartwatch with a green watch face",
-    mobileImageWidth: "68%",
+    mobileImageWidth: "88%",
     mobileImageHeight: "92%",
     background: "#F4C6D8",
     theme: "light",
@@ -83,7 +85,7 @@ const heroSlides: HeroSlide[] = [
     href: "/accessories",
     image: "/gadgets/oraimoearpods.svg",
     imageAlt: "Wireless earbuds with their charging case",
-    mobileImageWidth: "80%",
+    mobileImageWidth: "92%",
     mobileImageHeight: "94%",
     background: "#FFFFFF",
     theme: "light",
@@ -98,8 +100,9 @@ const heroSlides: HeroSlide[] = [
     href: "/gadgets",
     image: "/gadgets/macbooklaptops.svg",
     imageAlt: "MacBook laptop",
-    mobileImageWidth: "96%",
+    mobileImageWidth: "100%",
     mobileImageHeight: "90%",
+    mobileImageScale: 1.55,
     background: "#19171C",
     theme: "dark",
   },
@@ -167,6 +170,7 @@ export function HeroSection() {
   const heroProductStyle: HeroProductStyle = {
     "--mobile-product-width": activeSlide.mobileImageWidth,
     "--mobile-product-height": activeSlide.mobileImageHeight,
+    "--mobile-product-scale": String(activeSlide.mobileImageScale ?? 1),
   };
 
   return (
