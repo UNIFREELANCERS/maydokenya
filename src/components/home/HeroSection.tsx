@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FocusEvent, TouchEvent } from "react";
-import { ArrowIcon, TruckIcon } from "@/components/ui/Icons";
+import { ArrowIcon } from "@/components/ui/Icons";
 
 interface HeroSlide {
   id: string;
@@ -16,8 +16,15 @@ interface HeroSlide {
   href: string;
   image: string;
   imageAlt: string;
+  mobileImageWidth: string;
+  mobileImageHeight: string;
   background: string;
   theme: "light" | "dark";
+}
+
+interface HeroProductStyle extends CSSProperties {
+  "--mobile-product-width": string;
+  "--mobile-product-height": string;
 }
 
 const heroSlides: HeroSlide[] = [
@@ -31,6 +38,8 @@ const heroSlides: HeroSlide[] = [
     href: "/gadgets",
     image: "/gadgets/redmiphone.svg",
     imageAlt: "Redmi smartphone shown from the front and back",
+    mobileImageWidth: "74%",
+    mobileImageHeight: "94%",
     background: "#FCE8F1",
     theme: "light",
   },
@@ -44,6 +53,8 @@ const heroSlides: HeroSlide[] = [
     href: "/audio",
     image: "/gadgets/jblhearphones.svg",
     imageAlt: "JBL over-ear headphones",
+    mobileImageWidth: "94%",
+    mobileImageHeight: "96%",
     background: "#F8DCE8",
     theme: "light",
   },
@@ -57,6 +68,8 @@ const heroSlides: HeroSlide[] = [
     href: "/smart-devices",
     image: "/gadgets/clockwatch.svg",
     imageAlt: "Smartwatch with a green watch face",
+    mobileImageWidth: "68%",
+    mobileImageHeight: "92%",
     background: "#F4C6D8",
     theme: "light",
   },
@@ -70,6 +83,8 @@ const heroSlides: HeroSlide[] = [
     href: "/accessories",
     image: "/gadgets/oraimoearpods.svg",
     imageAlt: "Wireless earbuds with their charging case",
+    mobileImageWidth: "80%",
+    mobileImageHeight: "94%",
     background: "#FFFFFF",
     theme: "light",
   },
@@ -83,6 +98,8 @@ const heroSlides: HeroSlide[] = [
     href: "/gadgets",
     image: "/gadgets/macbooklaptops.svg",
     imageAlt: "MacBook laptop",
+    mobileImageWidth: "96%",
+    mobileImageHeight: "90%",
     background: "#19171C",
     theme: "dark",
   },
@@ -153,6 +170,10 @@ export function HeroSection() {
   };
 
   const heroStyle: CSSProperties = { backgroundColor: activeSlide.background };
+  const heroProductStyle: HeroProductStyle = {
+    "--mobile-product-width": activeSlide.mobileImageWidth,
+    "--mobile-product-height": activeSlide.mobileImageHeight,
+  };
 
   return (
     <section
@@ -167,6 +188,30 @@ export function HeroSection() {
       onBlurCapture={handleBlurCapture}
     >
       <div className="container hero-inner">
+        <div className="hero-visual">
+          <div
+            className="hero-product-stage"
+            role="group"
+            aria-label={`Featured ${activeSlide.category.toLowerCase()} product`}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={() => {
+              touchStartX.current = null;
+              setIsPointerInside(false);
+            }}
+          >
+            <div className="hero-product-frame" style={heroProductStyle} key={activeSlide.id}>
+              <Image
+                src={activeSlide.image}
+                alt={activeSlide.imageAlt}
+                width={640}
+                height={640}
+                sizes="(max-width: 560px) 94vw, (max-width: 820px) 48vw, 53vw"
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
         <div className="hero-content">
           <div
             className="hero-slide-copy"
@@ -175,7 +220,6 @@ export function HeroSection() {
             aria-roledescription="slide"
             aria-label={`${activeSlide.category}, ${activeIndex + 1} of ${heroSlides.length}`}
           >
-            <p className="hero-eyebrow">{activeSlide.category}</p>
             <h1>
               <span>{activeSlide.headline}</span>
               <span className="hero-headline-accent">{activeSlide.accent}</span>
@@ -187,7 +231,7 @@ export function HeroSection() {
               </Link>
               <Link href="/shop" className="button button-secondary">Shop All Products</Link>
             </div>
-            <div className="hero-trust"><TruckIcon /><span>Thoughtfully selected tech for everyday life</span></div>
+            <div className="hero-trust">Thoughtfully selected tech for everyday life</div>
           </div>
 
           <div className="hero-slider-controls" role="group" aria-label="Slideshow controls">
@@ -223,32 +267,6 @@ export function HeroSection() {
                   <span aria-hidden="true" />
                 </button>
               ))}
-            </div>
-            <span className="hero-slide-count" aria-hidden="true">
-              {String(activeIndex + 1).padStart(2, "0")}<span />{String(heroSlides.length).padStart(2, "0")}
-            </span>
-          </div>
-        </div>
-        <div className="hero-visual">
-          <div
-            className="hero-product-stage"
-            role="group"
-            aria-label={`Featured ${activeSlide.category.toLowerCase()} product`}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-            onTouchCancel={() => {
-              touchStartX.current = null;
-              setIsPointerInside(false);
-            }}
-          >
-            <div className="hero-product-frame" key={activeSlide.id}>
-              <Image
-                src={activeSlide.image}
-                alt={activeSlide.imageAlt}
-                fill
-                sizes="(max-width: 820px) 48vw, 53vw"
-                loading="eager"
-              />
             </div>
           </div>
         </div>
