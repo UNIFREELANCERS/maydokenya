@@ -107,13 +107,12 @@ const heroSlides: HeroSlide[] = [
 
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isUserPaused, setIsUserPaused] = useState(false);
   const [isPointerInside, setIsPointerInside] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const activeSlide = heroSlides[activeIndex];
-  const isAutoplayPaused = isUserPaused || isPointerInside || hasFocus || prefersReducedMotion;
+  const isAutoplayPaused = isPointerInside || hasFocus || prefersReducedMotion;
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -162,11 +161,6 @@ export function HeroSection() {
 
     const distance = touch.clientX - startX;
     if (Math.abs(distance) >= 48) moveSlide(distance < 0 ? 1 : -1);
-  };
-
-  const handleAutoplayToggle = () => {
-    setIsUserPaused(!isUserPaused);
-    if (isUserPaused) setHasFocus(false);
   };
 
   const heroStyle: CSSProperties = { backgroundColor: activeSlide.background };
@@ -233,41 +227,6 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="hero-slider-controls" role="group" aria-label="Slideshow controls">
-            <div className="hero-slider-buttons">
-              <button type="button" className="hero-control-button" aria-label="Previous slide" onClick={() => moveSlide(-1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-              </button>
-              <button
-                type="button"
-                className="hero-control-button"
-                aria-label={prefersReducedMotion ? "Automatic slideshow disabled by motion preference" : isUserPaused ? "Resume automatic slideshow" : "Pause automatic slideshow"}
-                aria-pressed={isUserPaused}
-                disabled={prefersReducedMotion}
-                onClick={handleAutoplayToggle}
-              >
-                {isUserPaused
-                  ? <svg viewBox="0 0 24 24" aria-hidden="true"><path className="hero-play-icon" d="M8 5v14l11-7z" /></svg>
-                  : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>}
-              </button>
-              <button type="button" className="hero-control-button" aria-label="Next slide" onClick={() => moveSlide(1)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-              </button>
-            </div>
-            <div className="hero-slide-indicators" role="group" aria-label="Choose a featured product">
-              {heroSlides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  aria-label={`Show ${slide.category} slide`}
-                  aria-current={index === activeIndex ? "true" : undefined}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <span aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </section>
