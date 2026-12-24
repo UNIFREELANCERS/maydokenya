@@ -7,11 +7,11 @@ import { useState } from "react";
 
 const productImages: Record<Product["type"], string> = {
   Headphones: "/gadgets/jblhearphones.svg",
-  Speaker: "/gadgets/projectors.svg",
+  Speaker: "/gadgets/bt3.svg",
   Watch: "/gadgets/clockwatch.svg",
   Phone: "/gadgets/iphone18promax.svg",
   Earbuds: "/gadgets/oraimoearpods.svg",
-  Adapter: "/gadgets/Bluetooth1.svg",
+  Adapter: "/gadgets/header2.svg",
 };
 
 export function ProductCard({ product }: { product: Product }) {

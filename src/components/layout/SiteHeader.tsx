@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BagIcon, ChevronIcon, HeartIcon, MailIcon, MenuIcon, PhoneIcon, SearchIcon, TruckIcon, UserIcon } from "@/components/ui/Icons";
-
-const navItems = ["Home", "Shop", "Gadgets", "Accessories", "Audio", "Smart Devices", "Deals", "New Arrivals", "Contact"];
+import { navigationItems } from "@/data/collections";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,15 +44,24 @@ export function SiteHeader() {
             <Link href="/account" className="header-action account-action" aria-label="My Account"><span className="action-icon"><UserIcon /></span><span><small>My Account</small><strong>Login</strong></span></Link>
             <Link href="/wishlist" className="header-action" aria-label="Wishlist"><span className="action-icon"><HeartIcon /></span><span className="action-label">Wishlist</span></Link>
             <Link href="/cart" className="header-action cart-action" aria-label="Shopping cart, 0 items"><span className="action-icon"><BagIcon /><b>0</b></span><span className="action-label">Cart</span></Link>
-            <button className="menu-trigger" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen((open) => !open)}><MenuIcon /><span className="sr-only">Open navigation menu</span></button>
+            <button className="menu-trigger" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} onClick={() => setMenuOpen((open) => !open)}><MenuIcon /></button>
           </div>
         </div>
       </div>
       <nav className="category-nav" aria-label="Primary navigation">
         <div className="container category-inner">
-          {navItems.map((item) => (
-            <Link key={item} href={item === "Home" ? "/" : `/${item.toLowerCase().replaceAll(" ", "-")}`} className={item === "Home" ? "active" : ""}>
-              {item}{["Shop", "Gadgets", "Smart Devices", "Deals"].includes(item) && <ChevronIcon />}
+          {navigationItems.map((item) => item.children ? (
+            <div className="nav-dropdown" key={item.label}>
+              <Link href={item.href}>
+                {item.label}<ChevronIcon />
+              </Link>
+              <div className="nav-dropdown-menu">
+                {item.children.map((child) => <Link key={child.href} href={child.href}>{child.label}</Link>)}
+              </div>
+            </div>
+          ) : (
+            <Link key={item.label} href={item.href} className={item.href === "/" ? "active" : ""}>
+              {item.label}
             </Link>
           ))}
         </div>
@@ -62,7 +70,19 @@ export function SiteHeader() {
         <button type="button" className="mobile-backdrop" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />
         <nav aria-label="Mobile navigation">
           <div className="mobile-panel-head"><span>Menu</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button></div>
-          {navItems.map((item) => <Link key={item} href={item === "Home" ? "/" : `/${item.toLowerCase().replaceAll(" ", "-")}`} onClick={() => setMenuOpen(false)}>{item}<ChevronIcon /></Link>)}
+          {navigationItems.map((item) => item.children ? (
+            <details className="mobile-nav-group" key={item.label}>
+              <summary>{item.label}<ChevronIcon /></summary>
+              <div>
+                <Link href={item.href} onClick={() => setMenuOpen(false)}>All {item.label}</Link>
+                {item.children.map((child) => (
+                  <Link key={child.href} href={child.href} onClick={() => setMenuOpen(false)}>{child.label}</Link>
+                ))}
+              </div>
+            </details>
+          ) : (
+            <Link key={item.label} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</Link>
+          ))}
         </nav>
       </div>
     </header>

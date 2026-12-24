@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ShopCatalog } from "@/components/shop/ShopCatalog";
+import type { Product } from "@/data/products";
 
 type Category = "All" | "Gadgets" | "Accessories" | "Audio" | "Smart Devices";
 
@@ -9,11 +10,12 @@ export function makeCategoryMetadata(title: string, description: string) {
   return { title: `${title} | MAYDO`, description } as Metadata;
 }
 
-export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allgadgets.svg" }: {
+export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allgadgets.svg", productType }: {
   title: string;
   eyebrow: string;
   category: Category;
   image?: string;
+  productType?: Product["type"];
 }) {
   return (
     <>
@@ -26,7 +28,7 @@ export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allga
             <Image src={image} alt="" fill sizes="(max-width: 820px) 260px, 520px" />
           </div>
         </section>
-        <section className="shop-section"><div className="container"><ShopCatalog initialCategory={category} /></div></section>
+        <section className="shop-section"><div className="container"><ShopCatalog initialCategory={category} initialProductType={productType} /></div></section>
       </main>
     </>
   );

@@ -1,22 +1,28 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { products } from "@/data/products";
+import { products, type Product } from "@/data/products";
 import { ProductCard } from "./ProductCard";
 
 const categories = ["All", "Gadgets", "Accessories", "Audio", "Smart Devices"] as const;
 
-export function ShopCatalog({ initialCategory = "All" }: { initialCategory?: (typeof categories)[number] }) {
+export function ShopCatalog({ initialCategory = "All", initialProductType }: {
+  initialCategory?: (typeof categories)[number];
+  initialProductType?: Product["type"];
+}) {
   const [category, setCategory] = useState<(typeof categories)[number]>(initialCategory);
   const [sort, setSort] = useState("featured");
 
   const visibleProducts = useMemo(() => {
-    const filtered = category === "All" ? [...products] : products.filter((product) => product.category === category);
+    const filtered = products.filter((product) =>
+      (category === "All" || product.category === category) &&
+      (category !== "Audio" || !initialProductType || product.type === initialProductType),
+    );
     if (sort === "price-low") return filtered.sort((a, b) => a.price - b.price);
     if (sort === "price-high") return filtered.sort((a, b) => b.price - a.price);
     if (sort === "name") return filtered.sort((a, b) => a.name.localeCompare(b.name));
     return filtered;
-  }, [category, sort]);
+  }, [category, sort, initialProductType]);
 
   return (
     <div className="shop-catalog">
