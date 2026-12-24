@@ -1,0 +1,74 @@
+import "server-only";
+import { z } from "zod";
+
+const optionalUrl = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.url().optional(),
+);
+
+const optionalSecret = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(1).optional(),
+);
+
+const serverEnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    DATABASE_URL: optionalUrl,
+    DIRECT_URL: optionalUrl,
+    BETTER_AUTH_URL: optionalUrl,
+    BETTER_AUTH_SECRET: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).optional(),
+    ),
+    PAYSTACK_MODE: z.enum(["test", "live"]).default("test"),
+    PAYSTACK_SECRET_KEY: optionalSecret,
+    PAYSTACK_WEBHOOK_SECRET: optionalSecret,
+  })
+  .superRefine((env, context) => {
+    if (
+      env.PAYSTACK_SECRET_KEY &&
+      !env.PAYSTACK_SECRET_KEY.startsWith(
+        env.PAYSTACK_MODE === "live" ? "sk_live_" : "sk_test_",
+      )
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["PAYSTACK_SECRET_KEY"],
+        message: `The key must match PAYSTACK_MODE=${env.PAYSTACK_MODE}.`,
+      });
+    }
+
+    if (
+      env.PAYSTACK_WEBHOOK_SECRET &&
+      !env.PAYSTACK_WEBHOOK_SECRET.startsWith("whsec_")
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["PAYSTACK_WEBHOOK_SECRET"],
+        message: "Use the Paystack webhook signing secret beginning with whsec_.",
+      });
+    }
+  });
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export function getServerEnv(): ServerEnv {
+  const result = serverEnvSchema.safeParse(process.env);
+
+  if (!result.success) {
+    throw new Error(`Invalid server environment: ${z.prettifyError(result.error)}`);
+  }
+
+  return result.data;
+}
+
+export function requireDatabaseUrl(): string {
+  const { DATABASE_URL } = getServerEnv();
+
+  if (!DATABASE_URL) {
+    throw new Error("DATABASE_URL is required for database access.");
+  }
+
+  return DATABASE_URL;
+}

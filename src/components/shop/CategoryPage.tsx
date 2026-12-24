@@ -10,12 +10,13 @@ export function makeCategoryMetadata(title: string, description: string) {
   return { title: `${title} | MAYDO`, description } as Metadata;
 }
 
-export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allgadgets.svg", productType }: {
+export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allgadgets.svg", productType, initialBadge }: {
   title: string;
   eyebrow: string;
   category: Category;
   image?: string;
   productType?: Product["type"];
+  initialBadge?: Product["badge"];
 }) {
   return (
     <>
@@ -28,7 +29,7 @@ export function CategoryPage({ title, eyebrow, category, image = "/gadgets/allga
             <Image src={image} alt="" fill sizes="(max-width: 820px) 260px, 520px" />
           </div>
         </section>
-        <section className="shop-section"><div className="container"><ShopCatalog initialCategory={category} initialProductType={productType} /></div></section>
+        <section className="shop-section"><div className="container"><ShopCatalog initialCategory={category} initialProductType={productType} initialBadge={initialBadge} /></div></section>
       </main>
     </>
   );

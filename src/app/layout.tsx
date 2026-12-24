@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StorefrontProvider } from "@/components/storefront/StorefrontProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <StorefrontProvider>{children}</StorefrontProvider>
+      </body>
     </html>
   );
 }

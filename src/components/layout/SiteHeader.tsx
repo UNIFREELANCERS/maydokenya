@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { BagIcon, ChevronIcon, HeartIcon, MailIcon, MenuIcon, PhoneIcon, SearchIcon, TruckIcon, UserIcon } from "@/components/ui/Icons";
 import { navigationItems } from "@/data/collections";
+import { useStorefront } from "@/components/storefront/StorefrontProvider";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
+  const { cartCount, wishlistProductIds } = useStorefront();
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -42,8 +44,8 @@ export function SiteHeader() {
           </form>
           <div className="header-actions">
             <Link href="/account" className="header-action account-action" aria-label="My Account"><span className="action-icon"><UserIcon /></span><span><small>My Account</small><strong>Login</strong></span></Link>
-            <Link href="/wishlist" className="header-action" aria-label="Wishlist"><span className="action-icon"><HeartIcon /></span><span className="action-label">Wishlist</span></Link>
-            <Link href="/cart" className="header-action cart-action" aria-label="Shopping cart, 0 items"><span className="action-icon"><BagIcon /><b>0</b></span><span className="action-label">Cart</span></Link>
+            <Link href="/wishlist" className="header-action" aria-label={`Wishlist, ${wishlistProductIds.length} items`}><span className="action-icon"><HeartIcon /></span><span className="action-label">Wishlist</span></Link>
+            <Link href="/cart" className="header-action cart-action" aria-label={`Shopping cart, ${cartCount} items`}><span className="action-icon"><BagIcon /><b>{cartCount}</b></span><span className="action-label">Cart</span></Link>
             <button className="menu-trigger" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} onClick={() => setMenuOpen((open) => !open)}><MenuIcon /></button>
           </div>
         </div>
