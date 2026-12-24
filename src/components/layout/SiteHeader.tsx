@@ -72,6 +72,10 @@ export function SiteHeader() {
         <button type="button" className="mobile-backdrop" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />
         <nav aria-label="Mobile navigation">
           <div className="mobile-panel-head"><span>Menu</span><button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button></div>
+          <Link href="/account" className="mobile-account-link">
+            <UserIcon />
+            <span>My Account</span>
+          </Link>
           {navigationItems.map((item) => item.children ? (
             <details className="mobile-nav-group" key={item.label}>
               <summary>{item.label}<ChevronIcon /></summary>
