@@ -5,7 +5,13 @@ import { getPrismaClient } from "@/server/db/prisma";
 import { getServerEnv } from "@/server/env";
 
 function createAuth() {
-  const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, NODE_ENV } = getServerEnv();
+  const {
+    BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    NODE_ENV,
+  } = getServerEnv();
 
   if (!BETTER_AUTH_SECRET) {
     throw new Error("BETTER_AUTH_SECRET is required for authentication.");
@@ -21,6 +27,16 @@ function createAuth() {
     database: prismaAdapter(getPrismaClient(), {
       provider: "postgresql",
     }),
+    ...(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+      ? {
+          socialProviders: {
+            google: {
+              clientId: GOOGLE_CLIENT_ID,
+              clientSecret: GOOGLE_CLIENT_SECRET,
+            },
+          },
+        }
+      : {}),
     emailAndPassword: {
       enabled: true,
     },

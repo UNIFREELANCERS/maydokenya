@@ -3,6 +3,7 @@ import { AccountForm } from "@/components/account/AccountForm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/server/auth";
+import { getServerEnv } from "@/server/env";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function AccountPage() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = getServerEnv();
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (session) {
     redirect("/account/dashboard");
@@ -27,7 +29,7 @@ export default async function AccountPage() {
           <Image src="/maydologo.jpg" alt="MAYDO" width={54} height={54} priority />
         </Link>
       </div>
-      <AccountForm />
+      <AccountForm googleAuthEnabled={Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET)} />
       <p className="auth-footer"><Link href="/shop">Continue shopping</Link><span aria-hidden="true">•</span><Link href="/support">Need help?</Link></p>
     </main>
   );

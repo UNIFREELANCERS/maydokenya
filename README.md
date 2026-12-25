@@ -16,6 +16,23 @@ For Supabase on Vercel, use the transaction pooler URL (port `6543`) for
 `DIRECT_URL`. Add `pgbouncer=true` to the transaction-pooler URL. `DIRECT_URL`
 is used by Prisma Migrate. Do not commit `.env` or production credentials.
 
+## Google sign-up
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an
+   OAuth client ID with application type **Web application**.
+2. Add the app origins (for example, `http://localhost:3000` and
+   `https://maydokenya.vercel.app`) to **Authorized JavaScript origins**.
+3. Add `BETTER_AUTH_URL/api/auth/callback/google` to **Authorized redirect
+   URIs** (for example, `http://localhost:3000/api/auth/callback/google` and
+   `https://maydokenya.vercel.app/api/auth/callback/google`).
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` for local
+   development and as server-side environment variables in Vercel. Set
+   `BETTER_AUTH_URL` to the matching origin in each environment, then restart
+   or redeploy the app.
+
+The Google sign-up button is enabled only when both credentials are present.
+Keep the client secret private and never use a `NEXT_PUBLIC_` prefix.
+
 Add these values as server-side environment variables in the Vercel project
 for each required environment (Preview and Production). Never prefix database,
 auth, Paystack, M-Pesa, or Cloudinary secrets with `NEXT_PUBLIC_`. Apply

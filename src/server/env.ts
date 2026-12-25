@@ -21,6 +21,8 @@ const serverEnvSchema = z
       (value) => (value === "" ? undefined : value),
       z.string().min(32).optional(),
     ),
+    GOOGLE_CLIENT_ID: optionalSecret,
+    GOOGLE_CLIENT_SECRET: optionalSecret,
     ADMIN_BOOTSTRAP_TOKEN: z.preprocess(
       (value) => (value === "" ? undefined : value),
       z.string().min(32).max(512).optional(),
@@ -45,6 +47,14 @@ const serverEnvSchema = z
     CLOUDINARY_API_SECRET: optionalSecret,
   })
   .superRefine((env, context) => {
+    if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+      context.addIssue({
+        code: "custom",
+        path: [env.GOOGLE_CLIENT_ID ? "GOOGLE_CLIENT_SECRET" : "GOOGLE_CLIENT_ID"],
+        message: "Both Google OAuth credentials must be configured together.",
+      });
+    }
+
     if (
       env.PAYSTACK_SECRET_KEY &&
       !env.PAYSTACK_SECRET_KEY.startsWith(

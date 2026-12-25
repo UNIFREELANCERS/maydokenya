@@ -1430,6 +1430,12 @@ body:has(.auth-shell) .whatsapp-float { display: none; }
 .password-strength-track span.active { background: #d10b60; }
 .password-strength small { color: #777380; font-size: 10px; }
 .auth-card .account-submit { height: 52px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #dc166d, #b00850); box-shadow: 0 12px 24px rgba(209,11,96,.24); }
+.auth-divider { display: flex; align-items: center; gap: 12px; color: #85818c; font-size: 12px; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; background: #e8e5eb; content: ""; }
+.auth-google-button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; border: 1px solid #dedbe3; border-radius: 10px; background: #fff; color: #34313a; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.auth-google-button svg { width: 19px; height: 19px; }
+.auth-google-button:disabled { opacity: .58; cursor: not-allowed; }
+.auth-google-note { margin: -8px 0 0; color: #777380; text-align: center; font-size: 12px; }
 .auth-card .form-feedback { border-radius: 8px; padding: 10px 12px; }
 .auth-card .form-feedback.error { background: #fff0f2; }
 .auth-card .form-feedback.success { background: #edf8f1; }
@@ -1951,6 +1957,10 @@ html[data-theme="dark"] .auth-card .auth-field input::placeholder { color: #9da6
 html[data-theme="dark"] .auth-card .auth-password-wrap button,
 html[data-theme="dark"] .auth-card .auth-checkbox a,
 html[data-theme="dark"] .auth-card .account-mode-toggle button { color: #ff9ac1; }
+html[data-theme="dark"] .auth-google-button { border-color: #3e4653; background: #222936; color: #f3f4f7; }
+html[data-theme="dark"] .auth-divider { color: #b7bdc8; }
+html[data-theme="dark"] .auth-divider::before, html[data-theme="dark"] .auth-divider::after { background: #3e4653; }
+html[data-theme="dark"] .auth-google-note { color: #b7bdc8; }
 html[data-theme="dark"] .auth-card .auth-checkbox,
 html[data-theme="dark"] .auth-card .password-strength small,
 html[data-theme="dark"] .auth-card .account-mode-toggle { color: #b7bdc8; }

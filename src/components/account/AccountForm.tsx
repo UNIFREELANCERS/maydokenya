@@ -6,7 +6,7 @@ import { authClient } from "@/server/auth/client";
 
 type FormMode = "sign-in" | "sign-up";
 
-export function AccountForm() {
+export function AccountForm({ googleAuthEnabled }: { googleAuthEnabled: boolean }) {
   const [mode, setMode] = useState<FormMode>("sign-in");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -18,6 +18,32 @@ export function AccountForm() {
     message: string;
   } | null>(null);
   const router = useRouter();
+
+  async function continueWithGoogle() {
+    if (mode === "sign-up" && !termsAccepted) {
+      setFeedback({ kind: "error", message: "Accept the terms and privacy policy to continue." });
+      return;
+    }
+
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/account/oauth-callback",
+      });
+      if (result.error) {
+        setFeedback({ kind: "error", message: result.error.message ?? "Google sign-up is unavailable." });
+      }
+    } catch (error) {
+      setFeedback({
+        kind: "error",
+        message: error instanceof Error ? error.message : "Google sign-up is temporarily unavailable.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function requestPasswordReset() {
     const emailInput = document.querySelector<HTMLInputElement>('input[name="email"]');
@@ -195,6 +221,24 @@ export function AccountForm() {
         <button className="button button-primary account-submit" type="submit" disabled={busy}>
           {busy ? "Please wait..." : mode === "sign-in" ? "Sign in" : "Create account"}
         </button>
+        <div className="auth-divider"><span>or</span></div>
+        <button
+          className="auth-google-button"
+          type="button"
+          onClick={continueWithGoogle}
+          disabled={busy || !googleAuthEnabled}
+        >
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.6-4.2 6l6.8 5.3c4-3.7 6-9 6-15Z" />
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.8-5.3c-1.8 1.2-4.1 2-6.7 2-5.2 0-9.6-3.5-11.2-8.2l-7 5.4C9.1 39.7 16 44 24 44Z" />
+            <path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.5l-7-5.4a20 20 0 0 0 0 18.3l7-5.4Z" />
+            <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3l5.8-5.8A19.5 19.5 0 0 0 24 4a20 20 0 0 0-18.2 10.8l7 5.4c1.6-4.7 6-8.1 11.2-8.1Z" />
+          </svg>
+          {busy ? "Connecting..." : mode === "sign-up" ? "Create account with Google" : "Continue with Google"}
+        </button>
+        {!googleAuthEnabled && (
+          <p className="auth-google-note">Google sign-in is not configured yet.</p>
+        )}
       </form>
       <p className="account-mode-toggle">
         {mode === "sign-in" ? "New to MAYDO?" : "Already have an account?"}{" "}
