@@ -932,6 +932,22 @@ svg { width: 20px; height: 20px; }
 .admin-product-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .admin-product-form .admin-form-wide { grid-column: 1 / 4; }
 .admin-danger-button { background: #7a243f !important; }
+.admin-operation-form input[type="file"]::file-selector-button {
+  min-height: 28px;
+  margin-right: 10px;
+  border: 1px solid #e6bed0;
+  border-radius: 4px;
+  background: #fff3f8;
+  color: #a20b4d;
+  padding: 4px 9px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.admin-operation-form input[type="file"]::file-selector-button:hover {
+  border-color: #d10b60;
+  background: #ffe8f1;
+}
 .admin-order-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
 .admin-detail-list { margin: 0; padding: 14px 18px; }
 .admin-detail-list div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(255,255,255,.07); padding: 10px 0; }
@@ -1850,6 +1866,17 @@ html[data-theme="dark"] :is(.admin-operation-form input, .admin-operation-form s
 html[data-theme="dark"] :is(.admin-operation-form input, .admin-operation-form select, .admin-operation-form textarea, .admin-setup-form input)::placeholder {
   color: #9da6b4;
   opacity: 1;
+}
+
+html[data-theme="dark"] .admin-operation-form input[type="file"]::file-selector-button {
+  border-color: #485463;
+  background: #29313d;
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] .admin-operation-form input[type="file"]::file-selector-button:hover {
+  border-color: #f17eaa;
+  background: #38303a;
 }
 
 html[data-theme="dark"] :is(.admin-order-link, .admin-setup-footnote a) { color: #ff9ac1; }
