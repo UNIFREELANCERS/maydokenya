@@ -4,11 +4,14 @@ import { getPrismaClient } from "@/server/db/prisma";
 import { verifyPaystackTransaction } from "@/server/payments/paystack";
 
 export async function GET(request: NextRequest) {
-  const reference = z.string().min(1).max(100).parse(
+  const referenceResult = z.string().min(1).max(100).safeParse(
     request.nextUrl.searchParams.get("reference") ??
-    request.nextUrl.searchParams.get("trxref") ??
-    "",
+    request.nextUrl.searchParams.get("trxref"),
   );
+  if (!referenceResult.success) {
+    return NextResponse.json({ error: "A Paystack reference is required." }, { status: 400 });
+  }
+  const reference = referenceResult.data;
 
   const prisma = getPrismaClient();
   const payment = await prisma.payment.findFirst({
