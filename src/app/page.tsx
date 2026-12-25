@@ -8,12 +8,14 @@ import { WhyShopWithUs } from "@/components/home/WhyShopWithUs";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { Footer } from "@/components/layout/Footer";
 import { StoreInformationStrip } from "@/components/home/StoreInformationStrip";
+import { MyadoIntro } from "@/components/intro/MyadoIntro";
 
 export const instant = false;
 
 export default function Home() {
   return (
     <>
+      <MyadoIntro />
       <SiteHeader />
       <main>
         <HeroSection />

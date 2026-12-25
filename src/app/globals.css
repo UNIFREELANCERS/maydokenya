@@ -1958,3 +1958,124 @@ html[data-theme="dark"] .auth-footer { color: #9da6b4; }
 html[data-theme="dark"] .auth-footer a { color: #e4e8ef; }
 
 html[data-theme="dark"] .contact-success { color: #8ce0b1; }
+
+.myado-intro {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.myado-intro-curtain {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(209, 11, 96, .13), transparent 34%),
+    radial-gradient(ellipse at 50% 50%, rgba(37, 37, 48, .4), transparent 67%),
+    #101014;
+  will-change: transform;
+}
+
+.myado-intro-curtain::before {
+  position: absolute;
+  inset: -35% -20%;
+  background: linear-gradient(
+    112deg,
+    transparent 44%,
+    rgba(255, 255, 255, .018) 49%,
+    rgba(209, 11, 96, .065) 50%,
+    transparent 55%
+  );
+  content: "";
+  animation: myado-intro-light 2.8s ease-in-out both;
+}
+
+.myado-intro-curtain-top {
+  clip-path: inset(0 0 50% 0);
+}
+
+.myado-intro-curtain-bottom {
+  clip-path: inset(50% 0 0 0);
+}
+
+.myado-intro-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: min(430px, 72vw, 48vh);
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, -50%) scale(.965);
+  filter: drop-shadow(0 18px 48px rgba(0, 0, 0, .3));
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.myado-intro-seam {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(209, 11, 96, .92) 18%, #f04e91 50%, rgba(209, 11, 96, .92) 82%, transparent);
+  box-shadow: 0 0 22px 4px rgba(209, 11, 96, .38);
+  opacity: 0;
+  transform: translateY(-50%) scaleX(.55);
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+
+.myado-intro-skip {
+  position: absolute;
+  z-index: 3;
+  top: max(20px, env(safe-area-inset-top));
+  right: max(20px, env(safe-area-inset-right));
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, .32);
+  border-radius: 999px;
+  background: rgba(16, 16, 20, .58);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .02em;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+.myado-intro-skip:hover,
+.myado-intro-skip:focus-visible {
+  border-color: rgba(255, 255, 255, .72);
+  background: rgba(42, 25, 36, .86);
+  outline: 2px solid rgba(255, 255, 255, .8);
+  outline-offset: 3px;
+}
+
+@keyframes myado-intro-light {
+  from { transform: translateX(-8%); opacity: .25; }
+  45% { opacity: .8; }
+  to { transform: translateX(8%); opacity: .4; }
+}
+
+@media (max-width: 600px) {
+  .myado-intro-logo {
+    width: min(72vw, 48vh);
+  }
+
+  .myado-intro-skip {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .myado-intro-curtain::before {
+    animation: none;
+  }
+}
