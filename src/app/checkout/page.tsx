@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 
@@ -15,8 +16,10 @@ type CartVariant = {
   stockConfirmed: boolean;
 };
 
-export default function CheckoutPage() {
+function CheckoutContent() {
   const { cartItems } = useStorefront();
+  const searchParams = useSearchParams();
+  const directVariantId = searchParams.get("variant") ?? "";
   const [items, setItems] = useState<CartVariant[]>([]);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -32,6 +35,9 @@ export default function CheckoutPage() {
     const ids = cartItems
       .map((item) => String(item.productId))
       .filter((id) => /^[a-zA-Z0-9]+/.test(id));
+    if (directVariantId && !ids.includes(directVariantId)) {
+      ids.push(directVariantId);
+    }
     if (ids.length === 0) {
       return;
     }
@@ -39,14 +45,15 @@ export default function CheckoutPage() {
       .then((response) => response.json())
       .then((result: { items?: CartVariant[] }) => setItems(result.items ?? []))
       .catch(() => setItems([]));
-  }, [cartItems]);
+  }, [cartItems, directVariantId]);
 
   const lines = useMemo(
     () => items.map((item) => {
       const saved = cartItems.find((cartItem) => String(cartItem.productId) === item.variantId);
-      return { item, quantity: saved?.quantity ?? 0 };
+      const quantity = saved?.quantity ?? (directVariantId === item.variantId ? 1 : 0);
+      return { item, quantity };
     }).filter((line) => line.quantity > 0),
-    [cartItems, items],
+    [cartItems, items, directVariantId],
   );
 
   const subtotal = lines.reduce((total, line) => total + Number(line.item.price) * line.quantity, 0);
@@ -150,5 +157,13 @@ export default function CheckoutPage() {
         </div>
       </main>
     </>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<main className="storefront-page"><div className="container">Loading checkout…</div></main>}>
+      <CheckoutContent />
+    </Suspense>
   );
 }

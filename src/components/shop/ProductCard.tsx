@@ -8,6 +8,7 @@ import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type ProductCardProps = {
   product: Product | CatalogueProduct;
@@ -15,6 +16,7 @@ type ProductCardProps = {
 
 export function ProductCard({ product }: ProductCardProps) {
   const [added, setAdded] = useState(false);
+  const router = useRouter();
   const { addToCart, toggleWishlist, wishlistProductIds } = useStorefront();
   const catalogueProduct = "slug" in product;
   const savedId = catalogueProduct ? product.variantId : product.id;
@@ -76,6 +78,18 @@ export function ProductCard({ product }: ProductCardProps) {
         <button type="button" className="add-to-cart" aria-label={`Add ${name} to cart`} onClick={() => { addToCart(catalogueProduct ? product.variantId : product.id); setAdded(true); window.setTimeout(() => setAdded(false), 1400); }}>
           {added ? "Added" : "Add to Cart"}
         </button>
+        {catalogueProduct ? (
+          <button
+            type="button"
+            className="pay-online-button"
+            onClick={() => {
+              addToCart(product.variantId);
+              router.push(`/checkout?variant=${encodeURIComponent(product.variantId)}`);
+            }}
+          >
+            Pay online with Paystack
+          </button>
+        ) : null}
         {catalogueProduct ? (
           <button type="button" className="whatsapp-product-button" onClick={whatsappMessage}>
             Order on WhatsApp
