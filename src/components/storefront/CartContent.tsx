@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/data/products";
-import { getProductImage } from "@/data/product-images";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import { useEffect, useState } from "react";
 
@@ -28,8 +26,7 @@ export function CartContent() {
   const subtotal = cartItems.reduce((total, item) => {
     const databaseItem = databaseItems[String(item.productId)];
     if (databaseItem) return total + Number(databaseItem.price) * item.quantity;
-    const product = products.find((candidate) => candidate.id === item.productId);
-    return total + (product ? product.price * item.quantity : 0);
+    return total;
   }, 0);
 
   if (cartItems.length === 0) {
@@ -74,54 +71,13 @@ export function CartContent() {
             );
           }
 
-          const product = products.find((candidate) => candidate.id === item.productId);
-
-          if (!product) {
-            return (
-              <article className="cart-item" key={item.productId}>
-                <div className="cart-item-copy">
-                  <h2>Product no longer available</h2>
-                  <p>This saved item is no longer in the catalogue.</p>
-                </div>
-                <button className="text-button" type="button" onClick={() => removeFromCart(item.productId)}>
-                  Remove
-                </button>
-              </article>
-            );
-          }
-
           return (
-            <article className="cart-item" key={product.id}>
-              <div className="cart-item-image">
-                <Image src={getProductImage(product)} alt={product.name} fill sizes="100px" />
-              </div>
+            <article className="cart-item" key={item.productId}>
               <div className="cart-item-copy">
-                <p>{product.category}</p>
-                <h2>{product.name}</h2>
-                <strong>{formatPrice(product.price)}</strong>
-                <button className="text-button" type="button" onClick={() => removeFromCart(product.id)}>
-                  Remove
-                </button>
+                <h2>Product no longer available</h2>
+                <p>This saved item is no longer in the verified catalogue.</p>
+                <button className="text-button" type="button" onClick={() => removeFromCart(item.productId)}>Remove</button>
               </div>
-              <div className="quantity-control" aria-label={`Quantity for ${product.name}`}>
-                <button
-                  type="button"
-                  aria-label={`Decrease ${product.name} quantity`}
-                  onClick={() => setCartQuantity(product.id, item.quantity - 1)}
-                >
-                  −
-                </button>
-                <span>{item.quantity}</span>
-                <button
-                  type="button"
-                  aria-label={`Increase ${product.name} quantity`}
-                  disabled={item.quantity >= 99}
-                  onClick={() => setCartQuantity(product.id, item.quantity + 1)}
-                >
-                  +
-                </button>
-              </div>
-              <strong className="cart-item-total">{formatPrice(product.price * item.quantity)}</strong>
             </article>
           );
         })}

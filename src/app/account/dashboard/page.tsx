@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { getAuth } from "@/server/auth";
 import { getPrismaClient } from "@/server/db/prisma";
+import { LogoutButton } from "@/components/account/LogoutButton";
 
 export const instant = false;
 
@@ -65,6 +66,7 @@ export default async function CustomerDashboardPage() {
             <Link href="/wishlist">Wishlist</Link>
             <Link href="/track-order">Track order</Link>
             <Link href="/account/support">Support requests</Link>
+            <LogoutButton />
           </nav>
         </aside>
         <section className="customer-main">

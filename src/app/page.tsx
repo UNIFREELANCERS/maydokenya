@@ -8,6 +8,8 @@ import { WhyShopWithUs } from "@/components/home/WhyShopWithUs";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { Footer } from "@/components/layout/Footer";
 
+export const instant = false;
+
 export default function Home() {
   return (
     <>

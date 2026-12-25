@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { products } from "@/data/products";
+import { listCatalogueProducts } from "@/server/catalog/catalog-service";
 import { ProductCard } from "@/components/shop/ProductCard";
 
-export function FeaturedProducts() {
+export async function FeaturedProducts() {
+  const products = await listCatalogueProducts({ limit: 4 });
   return (
     <section className="featured-products" aria-labelledby="featured-heading">
       <div className="container">

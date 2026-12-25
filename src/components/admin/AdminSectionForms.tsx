@@ -150,6 +150,12 @@ export function AdminSectionForms({
                 mpesaPaybill: String(form.get("mpesaPaybill") ?? ""),
                 mpesaAccount: String(form.get("mpesaAccount") ?? ""),
                 deliveryScope: String(form.get("deliveryScope") ?? ""),
+                whatsappNumber: String(form.get("whatsappNumber") ?? ""),
+                whatsappDefaultGreeting: String(form.get("whatsappDefaultGreeting") ?? ""),
+                whatsappProductMessage: String(form.get("whatsappProductMessage") ?? ""),
+                whatsappOrderMessage: String(form.get("whatsappOrderMessage") ?? ""),
+                whatsappSupportMessage: String(form.get("whatsappSupportMessage") ?? ""),
+                whatsappFloatingEnabled: form.get("whatsappFloatingEnabled") === "on",
               };
 
     const response = await fetch(endpoint, {
@@ -274,6 +280,12 @@ export function AdminSectionForms({
         <label>M-Pesa Paybill<input name="mpesaPaybill" defaultValue="516600" /></label>
         <label>M-Pesa account<input name="mpesaAccount" defaultValue="958556" /></label>
         <label>Delivery scope<input name="deliveryScope" defaultValue="Countrywide across Kenya" required /></label>
+        <label>WhatsApp number<input name="whatsappNumber" defaultValue="254717582998" /></label>
+        <label>Default WhatsApp greeting<input name="whatsappDefaultGreeting" defaultValue="Hello MAYDO, I would like assistance with your products." /></label>
+        <label>Product enquiry prefix<input name="whatsappProductMessage" defaultValue="Hello MAYDO, I am interested in:" /></label>
+        <label>Order enquiry prefix<input name="whatsappOrderMessage" defaultValue="Hello MAYDO, I need help with an order:" /></label>
+        <label>Support enquiry prefix<input name="whatsappSupportMessage" defaultValue="Hello MAYDO, I need customer support." /></label>
+        <label className="customer-checkbox"><input name="whatsappFloatingEnabled" type="checkbox" defaultChecked /> Show floating WhatsApp button</label>
         {message ? <p role="status" className="admin-operation-message">{message}</p> : null}
         <button type="submit" disabled={submitting}>{submitting ? "Saving…" : "Save store settings"}</button>
       </form>

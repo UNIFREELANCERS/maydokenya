@@ -16,6 +16,7 @@ import {
   type StorefrontAction,
   type StorefrontState,
 } from "@/data/storefront-state";
+import { useEffect } from "react";
 
 const storageKey = "maydo-storefront-v1";
 const storageUnavailable = "\u0000maydo-storage-unavailable";
@@ -118,6 +119,25 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
   const [writeError, setWriteError] = useState<string | null>(null);
   const stored = useMemo(() => parseSnapshot(snapshot), [snapshot]);
 
+  useEffect(() => {
+    fetch("/api/account/wishlist")
+      .then((response) => response.ok ? response.json() : null)
+      .then((result: { variantIds?: string[] } | null) => {
+        if (!result?.variantIds) return;
+        const next = {
+          cartItems: stored.state.cartItems,
+          wishlistProductIds: result.variantIds,
+        };
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(next));
+          notifyListeners();
+        } catch {
+          // Keep the current local wishlist if browser storage is unavailable.
+        }
+      })
+      .catch(() => undefined);
+  }, [stored]);
+
   const applyAction = useCallback((action: StorefrontAction) => {
     const current = parseSnapshot(getSnapshot()).state;
     const next = storefrontReducer(current, action);
@@ -144,6 +164,15 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
 
   const toggleWishlist = useCallback((productId: string | number) => {
     applyAction({ type: "toggle-wishlist", productId });
+    const current = parseSnapshot(getSnapshot()).state.wishlistProductIds;
+    const active = !current.includes(productId);
+    if (typeof productId === "string") {
+      void fetch("/api/account/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ variantId: productId, active }),
+      }).catch(() => undefined);
+    }
   }, [applyAction]);
 
   const storageError = writeError ?? stored.error;

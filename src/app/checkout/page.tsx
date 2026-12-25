@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
@@ -19,8 +19,15 @@ export default function CheckoutPage() {
   const [items, setItems] = useState<CartVariant[]>([]);
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const idempotencyKey = useRef("");
 
   useEffect(() => {
+    if (!idempotencyKey.current) {
+      idempotencyKey.current =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `maydo-${Date.now()}`;
+    }
     const ids = cartItems
       .map((item) => String(item.productId))
       .filter((id) => /^[a-zA-Z0-9]+/.test(id));
@@ -53,7 +60,10 @@ export default function CheckoutPage() {
     const form = new FormData(event.currentTarget);
     fetch("/api/checkout", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": idempotencyKey.current,
+      },
       body: JSON.stringify({
         items: lines.map((line) => ({ variantId: line.item.variantId, quantity: line.quantity })),
         name: String(form.get("name") ?? ""),
@@ -70,6 +80,11 @@ export default function CheckoutPage() {
       .then(({ response, body }) => {
         if (!response.ok) {
           setMessage(body.error ?? "Checkout could not be completed.");
+          return;
+        }
+        const paymentBody = body as { authorizationUrl?: string; orderNumber?: string };
+        if (paymentBody.authorizationUrl) {
+          window.location.assign(paymentBody.authorizationUrl);
           return;
         }
         setMessage(`Order ${body.orderNumber} was created.`);

@@ -57,6 +57,18 @@ export default async function ProductDetailPage({ params }: ProductRouteProps) {
               {defaultVariant ? (
                 <AddProductToCartButton variantId={defaultVariant.id} name={product.name} />
               ) : null}
+              {defaultVariant ? (
+                <a
+                  className="button button-secondary"
+                  href={`https://wa.me/254717582998?text=${encodeURIComponent(
+                    `Hello MAYDO, I am interested in:\nProduct: ${product.name}\nVariant: ${defaultVariant.name ?? "Standard"}\nQuantity: 1\nPrice: KSh ${price.toLocaleString("en-KE")}\nProduct URL: ${process.env.NEXT_PUBLIC_SITE_URL ?? "https://maydokenya.vercel.app"}/product/${slug}\nPlease confirm availability and delivery.`,
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Order on WhatsApp
+                </a>
+              ) : null}
               <Link className="button button-secondary" href="/track-order">Track an order</Link>
             </div>
             {product.specifications.length > 0 ? (

@@ -182,6 +182,8 @@ async function main() {
           facebookUrl: "https://www.facebook.com/share",
           mpesaPaybill: "516600",
           mpesaAccount: "958556",
+          whatsappNumber: "254717582998",
+          whatsappDefaultGreeting: "Hello MAYDO, I would like assistance with your products.",
         },
       },
       update: {},

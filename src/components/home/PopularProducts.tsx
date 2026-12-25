@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { products } from "@/data/products";
+import { listCatalogueProducts } from "@/server/catalog/catalog-service";
 import { ProductCard } from "@/components/shop/ProductCard";
 
-export function PopularProducts() {
+export async function PopularProducts() {
+  const products = await listCatalogueProducts({ limit: 8 });
   return (
     <section className="popular-products" aria-labelledby="popular-heading">
       <div className="container">

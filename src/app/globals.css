@@ -644,6 +644,9 @@ svg { width: 20px; height: 20px; }
 .customer-sidebar nav { display: grid; gap: 4px; }
 .customer-sidebar nav a { min-height: 43px; display: flex; align-items: center; border-radius: 5px; padding: 0 12px; color: #676772; font-size: 13px; font-weight: 720; }
 .customer-sidebar nav a:hover, .customer-sidebar nav a.active { background: #fff1f6; color: var(--magenta); }
+.customer-logout { min-height: 43px; border: 0; border-radius: 5px; background: transparent; color: #676772; padding: 0 12px; text-align: left; font-size: 13px; font-weight: 720; cursor: pointer; }
+.customer-logout:hover { background: #fff1f6; color: var(--magenta); }
+.account-forgot-button { grid-column: 1 / 3; border: 0; background: transparent; color: var(--magenta); font-size: 12px; font-weight: 800; cursor: pointer; }
 .customer-main { min-width: 0; padding: 42px clamp(20px, 4vw, 56px); }
 .customer-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .customer-heading p { margin: 0 0 6px; color: var(--magenta); font-size: 11px; font-weight: 850; text-transform: uppercase; letter-spacing: .12em; }
@@ -874,4 +877,37 @@ svg { width: 20px; height: 20px; }
   .admin-orders-panel { margin-top: 24px; }
   .admin-panel-heading { min-height: 76px; padding: 14px; }
   .admin-orders-table th, .admin-orders-table td { padding: 13px 14px; }
+}
+
+.whatsapp-float {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #25d366;
+  color: white;
+  box-shadow: 0 10px 28px rgba(21,21,27,.22);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+.whatsapp-float:hover { transform: translateY(-2px); background: #1ebe5b; }
+.whatsapp-product-button { width: 100%; min-height: 38px; margin-top: 8px; border: 1px solid #25d366; border-radius: 4px; background: white; color: #167c40; font-size: 12px; font-weight: 800; cursor: pointer; }
+.checkout-confirmation { max-width: 680px; margin: 0 auto; border: 1px solid var(--line); background: white; padding: 42px; }
+.checkout-confirmation h1 { margin: 8px 0 14px; font-size: 44px; letter-spacing: -.05em; }
+.checkout-confirmation dl { margin: 24px 0; border-top: 1px solid var(--line); }
+.checkout-confirmation dl div { display: flex; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); padding: 12px 0; }
+.checkout-confirmation dt { color: var(--muted); }
+.checkout-confirmation dd { margin: 0; text-align: right; font-weight: 800; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .whatsapp-float { right: 12px; bottom: 12px; width: 50px; height: 50px; }
+  .checkout-confirmation { padding: 28px 20px; }
+  .checkout-confirmation h1 { font-size: 34px; }
 }

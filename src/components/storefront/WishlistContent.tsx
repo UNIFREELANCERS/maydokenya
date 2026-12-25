@@ -3,13 +3,50 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
-import { products } from "@/data/products";
+import { useEffect, useState } from "react";
+import type { CatalogueProduct } from "@/server/catalog/catalog-service";
 
 export function WishlistContent() {
   const { wishlistProductIds } = useStorefront();
-  const savedProducts = wishlistProductIds
-    .map((productId) => products.find((product) => product.id === productId))
-    .filter((product) => product !== undefined);
+  const [databaseProducts, setDatabaseProducts] = useState<CatalogueProduct[]>([]);
+
+  useEffect(() => {
+    const ids = wishlistProductIds
+      .map((id) => String(id))
+      .filter((id) => !/^\d+$/.test(id));
+    if (ids.length === 0) {
+      return;
+    }
+    fetch(`/api/catalog/cart?ids=${encodeURIComponent(ids.join(","))}`)
+      .then((response) => response.json())
+      .then((result: { items?: Array<{
+        variantId: string;
+        productId: string;
+        name: string;
+        image: string | null;
+        price: string;
+        stock: number;
+        sku: string;
+      }> }) => {
+        setDatabaseProducts((result.items ?? []).map((item) => ({
+          id: item.productId,
+          variantId: item.variantId,
+          slug: item.sku,
+          name: item.name,
+          description: null,
+          brand: null,
+          categories: ["Electronics"],
+          price: item.price,
+          compareAtPrice: null,
+          image: item.image,
+          stock: item.stock,
+          sku: item.sku,
+        })));
+      })
+      .catch(() => setDatabaseProducts([]));
+  }, [wishlistProductIds]);
+
+  const savedProducts = databaseProducts;
 
   if (savedProducts.length === 0) {
     return (

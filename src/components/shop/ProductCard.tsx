@@ -34,6 +34,21 @@ export function ProductCard({ product }: ProductCardProps) {
     : product.badge;
   const image = catalogueProduct ? product.image : getProductImage(product as Product);
 
+  const whatsappMessage = () => {
+    const quantity = 1;
+    const message =
+      `Hello MAYDO, I am interested in:\n` +
+      `Product: ${name}\n` +
+      `Quantity: ${quantity}\n` +
+      `Price: KSh ${price.toLocaleString("en-KE")}\n` +
+      `Please confirm availability and delivery.`;
+    window.open(
+      `https://wa.me/254717582998?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
   return (
     <article className="product-card">
       <div className={`product-stage product-${catalogueProduct ? "catalogue" : product.type.toLowerCase()}`}>
@@ -61,6 +76,11 @@ export function ProductCard({ product }: ProductCardProps) {
         <button type="button" className="add-to-cart" aria-label={`Add ${name} to cart`} onClick={() => { addToCart(catalogueProduct ? product.variantId : product.id); setAdded(true); window.setTimeout(() => setAdded(false), 1400); }}>
           {added ? "Added" : "Add to Cart"}
         </button>
+        {catalogueProduct ? (
+          <button type="button" className="whatsapp-product-button" onClick={whatsappMessage}>
+            Order on WhatsApp
+          </button>
+        ) : null}
       </div>
     </article>
   );

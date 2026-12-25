@@ -15,6 +15,7 @@ const initializeInputSchema = z.object({
   reference: z.string().min(1).max(100).regex(/^[-A-Za-z0-9.=]+$/),
   callbackUrl: z.url(),
   metadata: z.record(z.string(), z.unknown()).optional(),
+  channels: z.array(z.enum(["card", "bank", "mobile_money"])).optional(),
 });
 
 const transactionSchema = z.object({
@@ -81,6 +82,7 @@ export async function initializePaystackTransaction(input: {
   reference: string;
   callbackUrl: string;
   metadata?: Record<string, unknown>;
+  channels?: ("card" | "bank" | "mobile_money")[];
 }) {
   const validatedInput = initializeInputSchema.parse(input);
 
@@ -104,6 +106,7 @@ export async function initializePaystackTransaction(input: {
           reference: validatedInput.reference,
           callback_url: validatedInput.callbackUrl,
           metadata: JSON.stringify(validatedInput.metadata ?? {}),
+          ...(validatedInput.channels ? { channels: validatedInput.channels } : {}),
         }),
       }),
     );

@@ -7,13 +7,22 @@ export function NewsletterSection() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setMessage("Enter a valid email address.");
       return;
     }
-    setMessage("Thank you. Your subscription request is ready.");
+    const response = await fetch("/api/newsletter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    if (!response.ok) {
+      setMessage("We could not save your subscription. Please try again.");
+      return;
+    }
+    setMessage("Thank you. Your subscription is saved.");
     setEmail("");
   };
 

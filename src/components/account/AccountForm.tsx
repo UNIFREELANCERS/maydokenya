@@ -15,6 +15,33 @@ export function AccountForm() {
   } | null>(null);
   const router = useRouter();
 
+  async function requestPasswordReset() {
+    const emailInput = document.querySelector<HTMLInputElement>('input[name="email"]');
+    const email = emailInput?.value.trim();
+    if (!email) {
+      setFeedback({ kind: "error", message: "Enter your email address first." });
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/request-password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, redirectTo: "/account/reset-password" }),
+      });
+      setFeedback({
+        kind: response.ok ? "success" : "error",
+        message: response.ok
+          ? "If an account exists for that email, password reset instructions will be sent."
+          : "Password reset is temporarily unavailable.",
+      });
+    } catch {
+      setFeedback({ kind: "error", message: "Password reset is temporarily unavailable." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -99,6 +126,11 @@ export function AccountForm() {
         <button className="button button-primary account-submit" type="submit" disabled={busy}>
           {busy ? "Please wait..." : mode === "sign-in" ? "Sign in" : "Create account"}
         </button>
+        {mode === "sign-in" ? (
+          <button type="button" className="account-forgot-button" onClick={requestPasswordReset} disabled={busy}>
+            Forgot password?
+          </button>
+        ) : null}
       </form>
       <p className="account-mode-toggle">
         {mode === "sign-in" ? "New to MAYDO?" : "Already have an account?"}{" "}
