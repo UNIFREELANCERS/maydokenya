@@ -41,12 +41,12 @@ export function AdminOverviewCharts({ revenue, expenses }: ChartProps) {
                     <stop offset="95%" stopColor="#D10B60" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#303038" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" stroke="#777780" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#777780" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ background: "#17171D", border: "1px solid #34343C", borderRadius: 6 }} />
+                <CartesianGrid stroke="var(--admin-chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" stroke="var(--admin-chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="var(--admin-chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ background: "var(--admin-tooltip-bg)", border: "1px solid var(--admin-tooltip-border)", borderRadius: 6, color: "var(--admin-tooltip-text)" }} />
                 <Area type="monotone" dataKey="revenue" stroke="#D10B60" strokeWidth={2.5} fill="url(#maydoRevenue)" />
-                <Area type="monotone" dataKey="previous" stroke="#777780" strokeWidth={1} fill="transparent" strokeDasharray="5 5" />
+                <Area type="monotone" dataKey="previous" stroke="var(--admin-chart-previous)" strokeWidth={1} fill="transparent" strokeDasharray="5 5" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -66,7 +66,7 @@ export function AdminOverviewCharts({ revenue, expenses }: ChartProps) {
                 <Pie data={expenses} dataKey="value" nameKey="name" innerRadius={58} outerRadius={82} paddingAngle={3}>
                   {expenses.map((item, index) => <Cell key={item.name} fill={colors[index % colors.length]} />)}
                 </Pie>
-                <Tooltip contentStyle={{ background: "#17171D", border: "1px solid #34343C", borderRadius: 6 }} />
+                <Tooltip contentStyle={{ background: "var(--admin-tooltip-bg)", border: "1px solid var(--admin-tooltip-border)", borderRadius: 6, color: "var(--admin-tooltip-text)" }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -80,10 +80,10 @@ export function AdminOverviewCharts({ revenue, expenses }: ChartProps) {
         <div className="admin-chart admin-bar-chart">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={revenue}>
-              <CartesianGrid stroke="#303038" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="label" stroke="#777780" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="#777780" fontSize={11} tickLine={false} axisLine={false} />
-              <Tooltip contentStyle={{ background: "#17171D", border: "1px solid #34343C", borderRadius: 6 }} />
+              <CartesianGrid stroke="var(--admin-chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="label" stroke="var(--admin-chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="var(--admin-chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ background: "var(--admin-tooltip-bg)", border: "1px solid var(--admin-tooltip-border)", borderRadius: 6, color: "var(--admin-tooltip-text)" }} />
               <Bar dataKey="revenue" fill="#D10B60" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

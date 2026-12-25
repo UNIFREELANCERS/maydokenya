@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --magenta: #d10b60;
   --magenta-dark: #b00850;
   --teal: #123f43;
@@ -9,14 +10,38 @@
   --soft: #f7f7f8;
   --line: #e8e8ec;
   --muted: #696973;
+  --admin-bg: #f4f5f7;
+  --admin-surface: #ffffff;
+  --admin-surface-raised: #f8f9fb;
+  --admin-border: #e2e4e9;
+  --admin-text: #20212a;
+  --admin-muted: #686a76;
+  --admin-chart-grid: #e2e4e9;
+  --admin-chart-axis: #777984;
+  --admin-chart-previous: #9195a0;
+  --admin-tooltip-bg: #ffffff;
+  --admin-tooltip-border: #e2e4e9;
+  --admin-tooltip-text: #20212a;
 }
 
 html[data-theme="dark"] {
-  --charcoal: #f4f4f7;
-  --white: #15151b;
-  --soft: #202127;
-  --line: #34343d;
-  --muted: #aaaab5;
+  --charcoal: #edf0f5;
+  --white: #11141a;
+  --soft: #1b2029;
+  --line: #323a46;
+  --muted: #adb5c2;
+  --admin-bg: #11141a;
+  --admin-surface: #191d25;
+  --admin-surface-raised: #202631;
+  --admin-border: #323a46;
+  --admin-text: #edf0f5;
+  --admin-muted: #b2bac7;
+  --admin-chart-grid: #333b48;
+  --admin-chart-axis: #a7afbc;
+  --admin-chart-previous: #a7afbc;
+  --admin-tooltip-bg: #202631;
+  --admin-tooltip-border: #3a4452;
+  --admin-tooltip-text: #f1f3f7;
   color-scheme: dark;
 }
 
@@ -1488,3 +1513,421 @@ body:has(.auth-shell) .whatsapp-float { display: none; }
   .admin-alert-strip { grid-template-columns: 1fr 1fr; }
   .admin-metric-card strong { font-size: 20px; }
 }
+
+/* Deliberate dark palette for shared storefront controls and admin surfaces. */
+html[data-theme="dark"] body {
+  background: #11141a;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(.main-header, .category-nav, .mobile-panel nav) {
+  background: #191d25;
+  border-color: #323a46;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(
+  .category-inner > a,
+  .nav-dropdown > a,
+  .header-action,
+  .cart-action,
+  .mobile-panel-head,
+  .mobile-panel nav > a,
+  .mobile-nav-group > summary,
+  .nav-dropdown-menu a
+) {
+  color: #e4e8ef;
+}
+
+html[data-theme="dark"] :is(.nav-dropdown-menu, .mobile-panel nav) {
+  border-color: #323a46;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] :is(.nav-dropdown-menu a:hover, .nav-dropdown-menu a:focus-visible) {
+  background: #28212a;
+  color: #ff9ac1;
+}
+
+html[data-theme="dark"] :is(
+  .category-showcase,
+  .popular-products,
+  .promotional-showcase,
+  .why-shop,
+  .shop-section,
+  .contact-page,
+  .product-detail-page,
+  .customer-shell,
+  .customer-simple-page,
+  .checkout-grid,
+  .storefront-page
+) {
+  background-color: #11141a;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(.featured-products, .special-offers, .shop-heading, .collection-availability) {
+  background-color: #171b22;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(
+  .category-card,
+  .product-card,
+  .product-detail-gallery,
+  .product-detail-delivery,
+  .account-panel,
+  .cart-summary,
+  .checkout-summary,
+  .checkout-confirmation,
+  .customer-sidebar,
+  .customer-panel,
+  .customer-metrics article,
+  .customer-order-table article,
+  .customer-address-list article
+) {
+  border-color: #323a46;
+  background: #191d25;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(
+  .category-card:not(.category-laptop),
+  .product-stage,
+  .product-detail-page,
+  .collection-availability,
+  .trust-item > span
+) {
+  background-color: #202631;
+}
+
+html[data-theme="dark"] :is(
+  .category-card-copy span,
+  .product-info p,
+  .customer-sidebar nav a,
+  .customer-logout,
+  .checkout-form label,
+  .customer-profile-form label,
+  .contact-form-grid label,
+  .repair-form-section label,
+  .filter-options button,
+  .shop-toolbar label,
+  .shop-toolbar p,
+  .tracking-form label
+) {
+  color: #b2bac7;
+}
+
+html[data-theme="dark"] :is(
+  .customer-sidebar nav a:hover,
+  .customer-sidebar nav a.active,
+  .customer-logout:hover,
+  .filter-options button.active
+) {
+  background: #30212b;
+  color: #ff9ac1;
+}
+
+html[data-theme="dark"] :is(
+  .checkout-form input,
+  .checkout-form textarea,
+  .checkout-form select,
+  .customer-profile-form input,
+  .contact-form-grid input,
+  .contact-form-grid textarea,
+  .repair-form-section input,
+  .repair-form-section textarea,
+  .tracking-form input,
+  .shop-toolbar select,
+  .account-form input,
+  .newsletter-inner form
+) {
+  border-color: #3a4452;
+  background-color: #202631;
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] :is(
+  .checkout-form input,
+  .checkout-form textarea,
+  .checkout-form select,
+  .customer-profile-form input,
+  .contact-form-grid input,
+  .contact-form-grid textarea,
+  .repair-form-section input,
+  .repair-form-section textarea,
+  .tracking-form input,
+  .shop-toolbar select,
+  .account-form input
+)::placeholder {
+  color: #9da6b4;
+  opacity: 1;
+}
+
+html[data-theme="dark"] :is(
+  .add-to-cart,
+  .wishlist-button,
+  .theme-toggle,
+  .header-action,
+  .menu-trigger
+) {
+  border-color: #3a4452;
+  background-color: #202631;
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] .add-to-cart:hover {
+  border-color: #f0639c;
+  background: #d10b60;
+  color: #fff;
+}
+
+html[data-theme="dark"] :is(
+  .account-panel-heading h2,
+  .product-info h2,
+  .section-heading h2,
+  .product-detail-info h1,
+  .checkout-grid h1,
+  .customer-heading h1,
+  .customer-panel-heading h2,
+  .customer-simple-page h1,
+  .shop-heading h1
+) {
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] :is(
+  .account-panel-heading > p:last-child,
+  .account-mode-toggle,
+  .customer-empty,
+  .customer-order-list small,
+  .customer-order-table p,
+  .customer-address-list p,
+  .product-detail-description,
+  .product-detail-delivery p,
+  .product-specifications span,
+  .checkout-summary p,
+  .product-price-row del
+) {
+  color: #b2bac7;
+}
+
+html[data-theme="dark"] :is(
+  .customer-order-list > a,
+  .customer-notifications li,
+  .customer-order-item,
+  .customer-order-facts div,
+  .customer-status-history li,
+  .checkout-summary > div,
+  .checkout-summary-line,
+  .shop-filters
+) {
+  border-color: #323a46;
+}
+
+html[data-theme="dark"] :is(.account-forgot-button, .customer-back-link, .customer-panel-heading a) {
+  color: #ff9ac1;
+}
+
+html[data-theme="dark"] :is(input, select, textarea, button, a):focus-visible {
+  outline: 2px solid #f17eaa;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] :is(input, select, textarea):disabled,
+html[data-theme="dark"] button:disabled {
+  border-color: #343b46;
+  background-color: #252a34;
+  color: #929baa;
+  opacity: .8;
+}
+
+/* Admin dashboard and every admin section use the same legible surface scale. */
+html[data-theme="dark"] :is(.admin-shell, .admin-simple-shell) {
+  background: var(--admin-bg) !important;
+  color: var(--admin-text) !important;
+}
+
+html[data-theme="dark"] :is(.admin-shell .admin-main, .admin-simple-main) {
+  color: var(--admin-text);
+}
+
+html[data-theme="dark"] :is(.admin-page-heading h1, .admin-panel-heading h2, .admin-profile-chip strong) {
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] :is(
+  .admin-header-search,
+  .admin-notification-button,
+  .admin-filter-bar,
+  .admin-alert-strip a,
+  .admin-shell .admin-metric-card,
+  .admin-chart-panel,
+  .admin-orders-panel,
+  .admin-record-panel,
+  .admin-record-list,
+  .admin-operation-form,
+  .admin-simple-shell .admin-secondary-metrics article,
+  .admin-setup-card
+) {
+  border-color: var(--admin-border) !important;
+  background: var(--admin-surface) !important;
+  color: var(--admin-text);
+}
+
+html[data-theme="dark"] :is(.admin-header-search, .admin-notification-button, .admin-filter-bar a) {
+  color: #dce1e9;
+}
+
+html[data-theme="dark"] .admin-filter-bar a.active {
+  background: #392431;
+  color: #ff9ac1;
+}
+
+html[data-theme="dark"] :is(.admin-alert-strip strong, .admin-orders-table td, .admin-detail-list dd, .admin-record-list article strong) {
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] :is(
+  .admin-alert-strip small,
+  .admin-profile-chip small,
+  .admin-metric-card p,
+  .admin-secondary-metrics p,
+  .admin-panel-heading > span,
+  .admin-chart-panel .admin-panel-heading p,
+  .admin-orders-table th,
+  .admin-empty-state,
+  .admin-data-note,
+  .admin-detail-list dt,
+  .admin-timeline span,
+  .admin-timeline p,
+  .admin-record-list p,
+  .admin-operation-form label,
+  .admin-setup-form label,
+  .admin-setup-copy,
+  .admin-setup-footnote
+) {
+  color: var(--admin-muted) !important;
+}
+
+html[data-theme="dark"] :is(.admin-shell .admin-metric-card, .admin-secondary-metrics article) {
+  border-color: var(--admin-border) !important;
+  background: var(--admin-surface) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+html[data-theme="dark"] :is(.admin-metric-card strong, .admin-secondary-metrics strong) {
+  color: #f1f3f7 !important;
+}
+
+html[data-theme="dark"] .admin-metric-card.tone-positive strong { color: #75d9a7 !important; }
+html[data-theme="dark"] .admin-metric-card.tone-negative strong { color: #ff929c !important; }
+html[data-theme="dark"] .admin-metric-card::before { background: #392431; box-shadow: inset 0 0 0 1px #604050; }
+html[data-theme="dark"] .admin-metric-2::before { background: #1d382e; box-shadow: inset 0 0 0 1px #315944; }
+html[data-theme="dark"] .admin-metric-3::before { background: #202f44; box-shadow: inset 0 0 0 1px #354d6b; }
+html[data-theme="dark"] .admin-metric-4::before { background: #42351f; box-shadow: inset 0 0 0 1px #66522c; }
+
+html[data-theme="dark"] :is(.admin-chart-panel, .admin-orders-panel, .admin-record-panel, .admin-setup-card) {
+  background: var(--admin-surface) !important;
+}
+
+html[data-theme="dark"] .admin-chart-panel .admin-panel-heading,
+html[data-theme="dark"] .admin-panel-heading,
+html[data-theme="dark"] .admin-orders-table th,
+html[data-theme="dark"] .admin-orders-table td,
+html[data-theme="dark"] .admin-detail-list div,
+html[data-theme="dark"] .admin-timeline div,
+html[data-theme="dark"] .admin-record-list article {
+  border-color: var(--admin-border);
+}
+
+html[data-theme="dark"] :is(.admin-operation-form input, .admin-operation-form select, .admin-operation-form textarea, .admin-setup-form input) {
+  border-color: #3a4452;
+  background: #12161d;
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] :is(.admin-operation-form input, .admin-operation-form select, .admin-operation-form textarea, .admin-setup-form input)::placeholder {
+  color: #9da6b4;
+  opacity: 1;
+}
+
+html[data-theme="dark"] :is(.admin-order-link, .admin-setup-footnote a) { color: #ff9ac1; }
+html[data-theme="dark"] .admin-status { background: #392431; color: #ff9ac1; }
+html[data-theme="dark"] .admin-whatsapp-action { border-color: #267c52; color: #8ce0b1; background: #172a22; }
+html[data-theme="dark"] .admin-danger-button { background: #8d3347 !important; color: #fff !important; }
+
+html[data-theme="dark"] :is(.admin-operation-form button, .admin-setup-form button) {
+  background: linear-gradient(135deg, #e33c82, #c21a62);
+  color: #fff;
+}
+
+html[data-theme="dark"] :is(.admin-operation-form button, .admin-setup-form button):hover:not(:disabled) {
+  background: linear-gradient(135deg, #f05194, #d52b71);
+}
+
+html[data-theme="dark"] :is(.admin-store-link, .admin-collapse-button) {
+  border-color: #3a4452;
+  color: #e5e9f0;
+}
+
+html[data-theme="dark"] .admin-mobile-menu {
+  border-color: #3a4452;
+  background: #202631;
+  color: #f1f3f7;
+}
+
+html[data-theme="dark"] :is(.admin-sidebar, .enterprise-admin-sidebar) {
+  background: #171b22 !important;
+  border-color: #2a303a !important;
+}
+
+html[data-theme="dark"] .admin-sidebar nav a.admin-nav-active {
+  background: rgba(241, 126, 170, .16);
+  color: #fff;
+}
+
+html[data-theme="dark"] .admin-loading {
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+html[data-theme="dark"] .admin-chart-panel .recharts-cartesian-axis-tick text,
+html[data-theme="dark"] .admin-chart-panel .recharts-legend-item-text {
+  fill: var(--admin-chart-axis);
+  color: var(--admin-chart-axis);
+}
+
+html[data-theme="dark"] .auth-shell {
+  background:
+    radial-gradient(circle at 16% 18%, rgba(255,255,255,.06) 0 8%, transparent 24%),
+    radial-gradient(circle at 86% 74%, rgba(209,11,96,.18), transparent 24%),
+    linear-gradient(135deg, #171820 0%, #171622 48%, #1c1720 100%);
+  color: #edf0f5;
+}
+
+html[data-theme="dark"] .auth-card {
+  border-color: rgba(255,255,255,.12);
+  background: rgba(27,30,39,.91);
+  box-shadow: 0 26px 74px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.06);
+}
+
+html[data-theme="dark"] .auth-card .account-panel-heading h2 { color: #f3f4f7; }
+html[data-theme="dark"] .auth-card .account-panel-heading > p:last-child { color: #b7bdc8; }
+html[data-theme="dark"] .auth-card .auth-field { color: #dce1e9 !important; }
+html[data-theme="dark"] .auth-card .auth-field input {
+  border-color: #3a4452 !important;
+  background: #171b22 !important;
+  color: #f1f3f7 !important;
+}
+html[data-theme="dark"] .auth-card .auth-field input::placeholder { color: #9da6b4; }
+html[data-theme="dark"] .auth-card .auth-password-wrap button,
+html[data-theme="dark"] .auth-card .auth-checkbox a,
+html[data-theme="dark"] .auth-card .account-mode-toggle button { color: #ff9ac1; }
+html[data-theme="dark"] .auth-card .auth-checkbox,
+html[data-theme="dark"] .auth-card .password-strength small,
+html[data-theme="dark"] .auth-card .account-mode-toggle { color: #b7bdc8; }
+html[data-theme="dark"] .auth-footer { color: #9da6b4; }
+html[data-theme="dark"] .auth-footer a { color: #e4e8ef; }
+
+html[data-theme="dark"] .contact-success { color: #8ce0b1; }
