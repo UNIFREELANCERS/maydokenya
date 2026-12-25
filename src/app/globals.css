@@ -769,6 +769,11 @@ svg { width: 20px; height: 20px; }
 .admin-operation-form { max-width: 980px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; border: 1px solid rgba(255,255,255,.08); border-radius: 6px; background: #15161c; padding: 18px; }
 .admin-operation-form label { display: grid; gap: 8px; color: #aaaab4; font-size: 11px; }
 .admin-operation-form input, .admin-operation-form select { min-height: 42px; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; background: #101116; color: white; padding: 8px 10px; outline: 0; }
+.admin-operation-form textarea { min-height: 92px; resize: vertical; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; background: #101116; color: white; padding: 9px 10px; outline: 0; }
+.admin-operation-form input[type="file"] { min-height: 42px; padding: 7px; }
+.admin-product-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.admin-product-form .admin-form-wide { grid-column: 1 / 4; }
+.admin-danger-button { background: #7a243f !important; }
 .admin-operation-form button { min-height: 42px; grid-column: 1 / 2; border: 0; border-radius: 4px; background: #d10b60; color: white; font-size: 12px; font-weight: 800; }
 .admin-operation-message { grid-column: 2 / 4; align-self: center; margin: 0; color: #f28bb7; font-size: 12px; }
 

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthorizationContext } from "@/server/auth/authorization";
 import { getPrismaClient } from "@/server/db/prisma";
 import { AdminSectionForms } from "@/components/admin/AdminSectionForms";
+import type { AdminProductOption } from "@/components/admin/AdminSectionForms";
 
 export const instant = false;
 
@@ -36,12 +37,35 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
 
   const prisma = getPrismaClient();
   let records: Array<{ id: string; title: string; detail: string; status: string }> = [];
+  let productOptions: AdminProductOption[] = [];
 
   if (section === "products") {
     const products = await prisma.product.findMany({
-      include: { brand: true, variants: true },
+      include: {
+        brand: true,
+        categories: { include: { category: true } },
+        variants: { include: { inventoryBalances: true } },
+        images: { orderBy: [{ isPrimary: "desc" }, { position: "asc" }], take: 1 },
+      },
       orderBy: { createdAt: "desc" },
       take: 100,
+    });
+    productOptions = products.map((product) => {
+      const variant = product.variants[0];
+      const balance = variant?.inventoryBalances[0];
+      return {
+        id: product.id,
+        name: product.name,
+        description: product.description ?? "",
+        status: product.status,
+        brandName: product.brand?.name ?? "",
+        categoryName: product.categories[0]?.category.name ?? "",
+        sku: variant?.sku ?? "",
+        price: Number(variant?.price ?? 0),
+        onHandQuantity: balance?.onHandQuantity ?? 0,
+        reorderLevel: balance?.reorderLevel ?? 5,
+        imageUrl: product.images[0]?.secureUrl ?? "",
+      };
     });
     records = products.map((product) => ({
       id: product.id,
@@ -154,7 +178,7 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
       <section className="admin-simple-main">
         <header className="admin-page-heading"><div><p className="admin-eyebrow">Administration</p><h1>{sectionTitles[section]}</h1></div><Link className="admin-store-link" href="/">View storefront</Link></header>
         {                (section === "products" || section === "expenses" || section === "inventory" || section === "staff" || section === "settings") ? (
-          <AdminSectionForms section={section} />
+          <AdminSectionForms section={section} products={productOptions} />
         ) : null}
         <section className="admin-record-panel">
           {records.length === 0 ? (

@@ -16,6 +16,7 @@ const productSchema = z.object({
   compareAtPrice: z.coerce.number().positive().finite().nullable().optional(),
   onHandQuantity: z.coerce.number().int().min(0).max(1000000).optional(),
   reorderLevel: z.coerce.number().int().min(0).max(1000000).optional(),
+  imageUrl: z.url().optional().or(z.literal("")),
 });
 
 export async function POST(request: NextRequest) {
@@ -103,6 +104,24 @@ export async function POST(request: NextRequest) {
           reorderLevel: data.reorderLevel ?? 5,
         },
       });
+
+      if (data.imageUrl) {
+        const publicId = `${slug}-primary`;
+        await transaction.productImage.upsert({
+          where: { provider_publicId: { provider: "admin-url", publicId } },
+          create: {
+            productId: created.id,
+            variantId: variant.id,
+            provider: "admin-url",
+            publicId,
+            secureUrl: data.imageUrl,
+            altText: data.name,
+            isPrimary: true,
+            position: 0,
+          },
+          update: { secureUrl: data.imageUrl, altText: data.name, variantId: variant.id },
+        });
+      }
 
       return created;
     });

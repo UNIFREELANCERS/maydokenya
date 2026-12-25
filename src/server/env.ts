@@ -28,6 +28,9 @@ const serverEnvSchema = z
     PAYSTACK_MODE: z.enum(["test", "live"]).default("test"),
     PAYSTACK_SECRET_KEY: optionalSecret,
     PAYSTACK_WEBHOOK_SECRET: optionalSecret,
+    CLOUDINARY_CLOUD_NAME: optionalSecret,
+    CLOUDINARY_API_KEY: optionalSecret,
+    CLOUDINARY_API_SECRET: optionalSecret,
   })
   .superRefine((env, context) => {
     if (

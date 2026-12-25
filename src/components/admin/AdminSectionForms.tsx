@@ -2,16 +2,107 @@
 
 import { useState, type FormEvent } from "react";
 
-export function AdminSectionForms({ section }: { section: string }) {
+export type AdminProductOption = {
+  id: string;
+  name: string;
+  description: string;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  brandName: string;
+  categoryName: string;
+  sku: string;
+  price: number;
+  onHandQuantity: number;
+  reorderLevel: number;
+  imageUrl: string;
+};
+
+export function AdminSectionForms({
+  section,
+  products = [],
+}: {
+  section: string;
+  products?: AdminProductOption[];
+}) {
+  const emptyProduct: AdminProductOption = {
+    id: "",
+    name: "",
+    description: "",
+    status: "DRAFT",
+    brandName: "",
+    categoryName: "",
+    sku: "",
+    price: 0,
+    onHandQuantity: 0,
+    reorderLevel: 5,
+    imageUrl: "",
+  };
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState("");
+  const [product, setProduct] = useState<AdminProductOption>(emptyProduct);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function selectProduct(id: string) {
+    setSelectedProductId(id);
+    setProduct(id ? products.find((item) => item.id === id) ?? emptyProduct : emptyProduct);
+  }
+
+  async function submitSection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
     setMessage("");
     const form = new FormData(event.currentTarget);
-    const productId = String(form.get("productId") ?? "");
+
+    if (section === "products") {
+      let imageUrl = String(form.get("imageUrl") ?? "").trim();
+      const file = form.get("imageFile");
+
+      if (file instanceof File && file.size > 0) {
+        const uploadForm = new FormData();
+        uploadForm.set("file", file);
+        const uploadResponse = await fetch("/api/admin/products/upload", {
+          method: "POST",
+          body: uploadForm,
+        });
+        const uploadResult = await uploadResponse.json() as {
+          secureUrl?: string;
+          error?: string;
+        };
+        if (!uploadResponse.ok) {
+          setMessage(uploadResult.error ?? "The image could not be uploaded.");
+          setSubmitting(false);
+          return;
+        }
+        imageUrl = uploadResult.secureUrl ?? "";
+      }
+
+      const body = {
+        name: String(form.get("name") ?? "").trim(),
+        description: String(form.get("description") ?? "").trim(),
+        status: String(form.get("status") ?? "DRAFT"),
+        brandName: String(form.get("brandName") ?? "").trim(),
+        categoryName: String(form.get("categoryName") ?? "").trim(),
+        sku: String(form.get("sku") ?? "").trim(),
+        price: String(form.get("price") ?? ""),
+        onHandQuantity: String(form.get("onHandQuantity") ?? "0"),
+        reorderLevel: String(form.get("reorderLevel") ?? "5"),
+        ...(imageUrl ? { imageUrl } : {}),
+      };
+      const endpoint = selectedProductId
+        ? `/api/admin/products/${selectedProductId}`
+        : "/api/admin/products";
+      const response = await fetch(endpoint, {
+        method: selectedProductId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const result = await response.json() as { error?: string };
+      setMessage(response.ok
+        ? selectedProductId ? "Product updated." : "Product created."
+        : result.error ?? "Could not save.");
+      setSubmitting(false);
+      return;
+    }
+
     const endpoint =
       section === "expenses"
         ? "/api/admin/expenses"
@@ -21,73 +112,71 @@ export function AdminSectionForms({ section }: { section: string }) {
             ? "/api/admin/staff"
             : section === "settings"
               ? "/api/admin/settings"
-            : productId
-              ? `/api/admin/products/${productId}`
-              : "/api/admin/products";
-    const body = section === "expenses"
-      ? {
-          categoryName: String(form.get("categoryName") ?? ""),
-          description: String(form.get("description") ?? ""),
-          amount: String(form.get("amount") ?? ""),
-          vendor: String(form.get("vendor") ?? ""),
-          reference: String(form.get("reference") ?? ""),
-        }
-      : section === "inventory"
+              : "";
+
+    const body =
+      section === "expenses"
         ? {
-            onHandQuantity: String(form.get("onHandQuantity") ?? ""),
-            reorderLevel: String(form.get("reorderLevel") ?? ""),
-            reason: String(form.get("reason") ?? ""),
+            categoryName: String(form.get("categoryName") ?? ""),
+            description: String(form.get("description") ?? ""),
+            amount: String(form.get("amount") ?? ""),
+            vendor: String(form.get("vendor") ?? ""),
+            reference: String(form.get("reference") ?? ""),
           }
-        : section === "staff"
+        : section === "inventory"
           ? {
-              email: String(form.get("email") ?? ""),
-              staffNumber: String(form.get("staffNumber") ?? ""),
-              name: String(form.get("name") ?? ""),
-              jobTitle: String(form.get("jobTitle") ?? ""),
-              department: String(form.get("department") ?? ""),
-              roleCode: String(form.get("roleCode") ?? "CUSTOMER_SUPPORT"),
-              active: form.get("active") === "on",
+              onHandQuantity: String(form.get("onHandQuantity") ?? ""),
+              reorderLevel: String(form.get("reorderLevel") ?? ""),
+              reason: String(form.get("reason") ?? ""),
             }
-        : section === "settings"
-          ? {
-              name: String(form.get("name") ?? ""),
-              address: String(form.get("address") ?? ""),
-              mondaySaturdayHours: String(form.get("mondaySaturdayHours") ?? ""),
-              sundayHours: String(form.get("sundayHours") ?? ""),
-              mapsUrl: String(form.get("mapsUrl") ?? ""),
-              instagramUrl: String(form.get("instagramUrl") ?? ""),
-              facebookUrl: String(form.get("facebookUrl") ?? ""),
-              mpesaPaybill: String(form.get("mpesaPaybill") ?? ""),
-              mpesaAccount: String(form.get("mpesaAccount") ?? ""),
-              deliveryScope: String(form.get("deliveryScope") ?? ""),
-            }
-          : {
-          ...(productId ? { productId } : {}),
-          name: String(form.get("name") ?? ""),
-          description: String(form.get("description") ?? ""),
-          status: String(form.get("status") ?? "DRAFT"),
-          brandName: String(form.get("brandName") ?? ""),
-          categoryName: String(form.get("categoryName") ?? ""),
-          sku: String(form.get("sku") ?? ""),
-          price: String(form.get("price") ?? ""),
-          onHandQuantity: String(form.get("onHandQuantity") ?? "0"),
-          reorderLevel: String(form.get("reorderLevel") ?? "5"),
-        };
+          : section === "staff"
+            ? {
+                email: String(form.get("email") ?? ""),
+                staffNumber: String(form.get("staffNumber") ?? ""),
+                name: String(form.get("name") ?? ""),
+                jobTitle: String(form.get("jobTitle") ?? ""),
+                department: String(form.get("department") ?? ""),
+                roleCode: String(form.get("roleCode") ?? "CUSTOMER_SUPPORT"),
+                active: form.get("active") === "on",
+              }
+            : {
+                name: String(form.get("name") ?? ""),
+                address: String(form.get("address") ?? ""),
+                mondaySaturdayHours: String(form.get("mondaySaturdayHours") ?? ""),
+                sundayHours: String(form.get("sundayHours") ?? ""),
+                mapsUrl: String(form.get("mapsUrl") ?? ""),
+                instagramUrl: String(form.get("instagramUrl") ?? ""),
+                facebookUrl: String(form.get("facebookUrl") ?? ""),
+                mpesaPaybill: String(form.get("mpesaPaybill") ?? ""),
+                mpesaAccount: String(form.get("mpesaAccount") ?? ""),
+                deliveryScope: String(form.get("deliveryScope") ?? ""),
+              };
 
     const response = await fetch(endpoint, {
-      method: section === "products" && productId ? "PATCH" : "POST",
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     const result = await response.json() as { error?: string };
     setMessage(response.ok ? "Saved successfully." : result.error ?? "Could not save.");
-    if (response.ok) event.currentTarget.reset();
+    setSubmitting(false);
+  }
+
+  async function archiveSelectedProduct() {
+    if (!selectedProductId) return;
+    setSubmitting(true);
+    setMessage("");
+    const response = await fetch(`/api/admin/products/${selectedProductId}`, {
+      method: "DELETE",
+    });
+    const result = await response.json() as { error?: string };
+    setMessage(response.ok ? "Product archived." : result.error ?? "Could not archive product.");
     setSubmitting(false);
   }
 
   if (section === "expenses") {
     return (
-      <form className="admin-operation-form" onSubmit={submit}>
+      <form className="admin-operation-form" onSubmit={submitSection}>
         <label>Category<input name="categoryName" required /></label>
         <label>Description<input name="description" required /></label>
         <label>Amount (KES)<input name="amount" type="number" min="0.01" step="0.01" required /></label>
@@ -101,27 +190,43 @@ export function AdminSectionForms({ section }: { section: string }) {
 
   if (section === "products") {
     return (
-      <form className="admin-operation-form" onSubmit={submit}>
-        <label>Product ID (leave blank to create)<input name="productId" placeholder="Existing product ID" /></label>
-        <label>Product name<input name="name" required /></label>
-        <label>Description<input name="description" /></label>
-        <label>Brand<input name="brandName" /></label>
-        <label>Category<input name="categoryName" /></label>
-        <label>SKU<input name="sku" required /></label>
-        <label>Price (KES)<input name="price" type="number" min="0.01" step="0.01" required /></label>
-        <label>On-hand stock<input name="onHandQuantity" type="number" min="0" defaultValue="0" /></label>
-        <label>Reorder level<input name="reorderLevel" type="number" min="0" defaultValue="5" /></label>
-        <label>Status<select name="status"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="ARCHIVED">Archived</option></select></label>
+      <form className="admin-operation-form admin-product-form" onSubmit={submitSection}>
+        <label className="admin-form-wide">Select product
+          <select value={selectedProductId} onChange={(event) => selectProduct(event.target.value)}>
+            <option value="">Create new product</option>
+            {products.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <label>Product name<input value={product.name} onChange={(event) => setProduct({ ...product, name: event.target.value })} name="name" required /></label>
+        <label>Description<textarea value={product.description} onChange={(event) => setProduct({ ...product, description: event.target.value })} name="description" rows={3} /></label>
+        <label>Brand<input value={product.brandName} onChange={(event) => setProduct({ ...product, brandName: event.target.value })} name="brandName" /></label>
+        <label>Category<input value={product.categoryName} onChange={(event) => setProduct({ ...product, categoryName: event.target.value })} name="categoryName" /></label>
+        <label>SKU<input value={product.sku} onChange={(event) => setProduct({ ...product, sku: event.target.value })} name="sku" required /></label>
+        <label>Price (KES)<input value={product.price} onChange={(event) => setProduct({ ...product, price: Number(event.target.value) })} name="price" type="number" min="0.01" step="0.01" required /></label>
+        <label>On-hand stock<input value={product.onHandQuantity} onChange={(event) => setProduct({ ...product, onHandQuantity: Number(event.target.value) })} name="onHandQuantity" type="number" min="0" /></label>
+        <label>Reorder level<input value={product.reorderLevel} onChange={(event) => setProduct({ ...product, reorderLevel: Number(event.target.value) })} name="reorderLevel" type="number" min="0" /></label>
+        <label>Status
+          <select value={product.status} onChange={(event) => setProduct({ ...product, status: event.target.value as AdminProductOption["status"] })} name="status">
+            <option value="DRAFT">Draft</option>
+            <option value="PUBLISHED">Published</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </label>
+        <label>Product image URL<input value={product.imageUrl} onChange={(event) => setProduct({ ...product, imageUrl: event.target.value })} name="imageUrl" type="url" placeholder="https://…" /></label>
+        <label>Or upload image<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" /></label>
         {message ? <p role="status" className="admin-operation-message">{message}</p> : null}
-        <button type="submit" disabled={submitting}>{submitting ? "Saving…" : "Create product"}</button>
+        <button type="submit" disabled={submitting}>{submitting ? "Saving…" : selectedProductId ? "Save product changes" : "Create product"}</button>
+        {selectedProductId ? (
+          <button type="button" className="admin-danger-button" onClick={archiveSelectedProduct} disabled={submitting}>Archive product</button>
+        ) : null}
       </form>
     );
   }
 
   if (section === "inventory") {
     return (
-      <form className="admin-operation-form" onSubmit={submit}>
-        <label>Inventory balance ID<input name="balanceId" required placeholder="Paste the balance ID" /></label>
+      <form className="admin-operation-form" onSubmit={submitSection}>
+        <label>Inventory balance ID<input name="balanceId" required /></label>
         <label>On-hand stock<input name="onHandQuantity" type="number" min="0" required /></label>
         <label>Reorder level<input name="reorderLevel" type="number" min="0" defaultValue="5" required /></label>
         <label>Reason<input name="reason" required placeholder="Stock count, receipt, correction…" /></label>
@@ -133,10 +238,10 @@ export function AdminSectionForms({ section }: { section: string }) {
 
   if (section === "staff") {
     return (
-      <form className="admin-operation-form" onSubmit={submit}>
+      <form className="admin-operation-form" onSubmit={submitSection}>
         <label>Existing account email<input name="email" type="email" required /></label>
         <label>Staff number<input name="staffNumber" required /></label>
-        <label>Display name (fallback)<input name="name" /></label>
+        <label>Display name<input name="name" /></label>
         <label>Job title<input name="jobTitle" /></label>
         <label>Department<input name="department" /></label>
         <label>Role
@@ -158,7 +263,7 @@ export function AdminSectionForms({ section }: { section: string }) {
 
   if (section === "settings") {
     return (
-      <form className="admin-operation-form" onSubmit={submit}>
+      <form className="admin-operation-form" onSubmit={submitSection}>
         <label>Business name<input name="name" defaultValue="Maydo Kenya" required /></label>
         <label>Physical address<input name="address" defaultValue="Adlife Plaza, Mezzanine Floor, Kilimani, Nairobi, Kenya" required /></label>
         <label>Monday–Saturday hours<input name="mondaySaturdayHours" defaultValue="9:30 AM to 9:00 PM" required /></label>
