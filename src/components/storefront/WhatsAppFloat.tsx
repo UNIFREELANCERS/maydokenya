@@ -35,7 +35,7 @@ export function WhatsAppFloat() {
       rel="noreferrer"
       aria-label="Chat with MAYDO on WhatsApp"
     >
-      <Image src="/whatsapp.svg" alt="" width={30} height={30} aria-hidden="true" />
+      <Image src="/whatsapp.png" alt="" width={38} height={38} aria-hidden="true" />
     </a>
   );
 }

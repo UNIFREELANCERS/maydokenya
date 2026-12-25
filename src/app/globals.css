@@ -920,7 +920,7 @@ svg { width: 20px; height: 20px; }
   letter-spacing: -.03em;
 }
 .whatsapp-float:hover { transform: translateY(-2px); background: #1ebe5b; }
-.whatsapp-float img { width: 30px; height: 30px; filter: brightness(0) invert(1); }
+.whatsapp-float img { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; }
 .whatsapp-product-button { width: 100%; min-height: 38px; margin-top: 8px; border: 1px solid #25d366; border-radius: 4px; background: white; color: #167c40; font-size: 12px; font-weight: 800; cursor: pointer; }
 .store-information-strip { background: #f7f7f8; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .store-information-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
