@@ -47,7 +47,9 @@ export default async function ProductDetailPage({ params }: ProductRouteProps) {
             ) : null}
             <p className={`stock-state ${defaultVariant && defaultVariant.stock > 0 ? "in-stock" : "unverified"}`}>
               {defaultVariant && defaultVariant.stock > 0
-                ? `${defaultVariant.stock} available`
+                ? defaultVariant.stock <= 5
+                  ? `Low stock · ${defaultVariant.stock} available`
+                  : `In stock · ${defaultVariant.stock} available`
                 : "Stock availability awaiting confirmation"}
             </p>
             <p className="product-detail-description">{product.description}</p>

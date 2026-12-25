@@ -43,8 +43,9 @@ export default function ContactPage() {
           <div className="container contact-inner">
             <div><p>MAYDO Support</p><h1>How can we help?</h1><span>Questions about products, orders or everyday technology are welcome.</span></div>
             <div className="contact-options">
-              <a href="mailto:support@maydo.example"><MailIcon /><span><small>Email</small><strong>support@maydo.example</strong></span></a>
-              <a href="tel:+00000000000"><PhoneIcon /><span><small>Phone</small><strong>+00 000 000 000</strong></span></a>
+              <a href="https://maps.app.goo.gl/kiy5M5fPdmtqGWUs7" target="_blank" rel="noreferrer"><PhoneIcon /><span><small>Visit us</small><strong>Adlife Plaza, Kilimani, Nairobi</strong></span></a>
+              <a href="https://instagram.com/maydokenya" target="_blank" rel="noreferrer"><MailIcon /><span><small>Instagram</small><strong>@maydokenya</strong></span></a>
+              <a href="https://www.facebook.com/share" target="_blank" rel="noreferrer"><MailIcon /><span><small>Facebook</small><strong>MAYDO Kenya</strong></span></a>
             </div>
           </div>
         </section>

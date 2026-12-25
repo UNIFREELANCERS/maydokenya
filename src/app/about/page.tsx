@@ -21,9 +21,9 @@ export default function AboutPage() {
             Mezzanine Floor of Adlife Plaza in Kilimani, Nairobi.
           </p>
           <p>
-            Walk-in hours are listed as 8:30 AM to 7:00 PM daily. MAYDO serves
-            customers across Kenya and helps shoppers choose technology based on
-            their needs and budget.
+            Opening hours are Monday to Saturday, 9:30 AM to 9:00 PM, and
+            Sunday, 9:30 AM to 8:00 PM. MAYDO serves customers across Kenya
+            and helps shoppers choose technology based on their needs and budget.
           </p>
           <Link className="button button-primary" href="/shop">Explore the collection</Link>
         </div>

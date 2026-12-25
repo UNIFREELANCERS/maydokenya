@@ -25,7 +25,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const originalPrice = catalogueProduct
     ? product.compareAtPrice ? Number(product.compareAtPrice) : undefined
     : product.originalPrice;
-  const badge = catalogueProduct ? (product.stock > 0 ? "New" : undefined) : product.badge;
+  const badge = catalogueProduct
+    ? product.stock <= 0
+      ? "Stock unverified"
+      : product.stock <= 5
+        ? `Low stock · ${product.stock}`
+        : `In stock · ${product.stock}`
+    : product.badge;
   const image = catalogueProduct ? product.image : getProductImage(product as Product);
 
   return (

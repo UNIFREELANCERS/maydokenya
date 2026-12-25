@@ -46,7 +46,7 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
     records = products.map((product) => ({
       id: product.id,
       title: product.name,
-      detail: `${product.brand?.name ?? "Unassigned brand"} · ${product.variants[0]?.sku ?? "No SKU"}`,
+      detail: `${product.brand?.name ?? "Unassigned brand"} · ${product.variants[0]?.sku ?? "No SKU"} · Product ID ${product.id}`,
       status: product.status,
     }));
   } else if (section === "orders") {
@@ -66,8 +66,8 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
     records = balances.map((balance) => ({
       id: balance.id,
       title: balance.variant.product.name,
-      detail: `${balance.location.name} · SKU ${balance.variant.sku}`,
-      status: `${balance.onHandQuantity - balance.reservedQuantity} available`,
+      detail: `${balance.location.name} · SKU ${balance.variant.sku} · Balance ID ${balance.id}`,
+      status: `${balance.onHandQuantity - balance.reservedQuantity} available of ${balance.onHandQuantity}`,
     }));
   } else if (section === "customers") {
     const customers = await prisma.customer.findMany({
@@ -153,7 +153,7 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
       </aside>
       <section className="admin-simple-main">
         <header className="admin-page-heading"><div><p className="admin-eyebrow">Administration</p><h1>{sectionTitles[section]}</h1></div><Link className="admin-store-link" href="/">View storefront</Link></header>
-        {(section === "products" || section === "expenses") ? (
+        {                (section === "products" || section === "expenses" || section === "inventory" || section === "staff" || section === "settings") ? (
           <AdminSectionForms section={section} />
         ) : null}
         <section className="admin-record-panel">

@@ -42,6 +42,9 @@ export default function CheckoutPage() {
   );
 
   const subtotal = lines.reduce((total, line) => total + Number(line.item.price) * line.quantity, 0);
+  const stockError = lines.find((line) =>
+    line.item.stock <= 0 || line.quantity > line.item.stock,
+  );
 
   function submitCheckout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,8 +105,14 @@ export default function CheckoutPage() {
                     <option value="CARD">Card</option>
                   </select>
                 </label>
-                {message && <p className="form-feedback error checkout-full" role="status">{message}</p>}
-                <button className="button button-primary checkout-full" type="submit" disabled={submitting || lines.length === 0}>
+                {(message || stockError) && (
+                  <p className="form-feedback error checkout-full" role="status">
+                    {stockError
+                      ? `${stockError.item.name} cannot be ordered at this quantity. Available stock: ${stockError.item.stock}.`
+                      : message}
+                  </p>
+                )}
+                <button className="button button-primary checkout-full" type="submit" disabled={submitting || lines.length === 0 || Boolean(stockError)}>
                   {submitting ? "Creating order…" : "Place order"}
                 </button>
               </form>
@@ -113,7 +122,7 @@ export default function CheckoutPage() {
             <h2>Order summary</h2>
             {lines.map((line) => (
               <div key={line.item.variantId}>
-                <span>{line.item.name} × {line.quantity}</span>
+                <span>{line.item.name} × {line.quantity}{line.item.stock <= 0 ? " — low stock / awaiting confirmation" : line.quantity > line.item.stock ? ` — only ${line.item.stock} available` : ""}</span>
                 <strong>KES {(Number(line.item.price) * line.quantity).toLocaleString("en-KE")}</strong>
               </div>
             ))}

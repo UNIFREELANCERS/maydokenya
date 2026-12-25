@@ -171,9 +171,17 @@ async function main() {
         value: {
           name: "Maydo Kenya",
           address: "Adlife Plaza, Mezzanine Floor, Kilimani, Nairobi, Kenya",
-          openingHours: "8:30 AM to 7:00 PM daily",
+          openingHours: {
+            mondaySaturday: "9:30 AM to 9:00 PM",
+            sunday: "9:30 AM to 8:00 PM",
+          },
           deliveryScope: "Countrywide across Kenya",
           currency: "KES",
+          mapsUrl: "https://maps.app.goo.gl/kiy5M5fPdmtqGWUs7",
+          instagramUrl: "https://instagram.com/maydokenya",
+          facebookUrl: "https://www.facebook.com/share",
+          mpesaPaybill: "516600",
+          mpesaAccount: "958556",
         },
       },
       update: {},
