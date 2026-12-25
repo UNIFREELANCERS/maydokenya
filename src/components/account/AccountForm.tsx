@@ -34,6 +34,7 @@ export function AccountForm() {
           return;
         }
 
+        await fetch("/api/account/ensure", { method: "POST" });
         setFeedback({ kind: "success", message: "Your account is ready. You are signed in." });
         router.push("/");
         router.refresh();
@@ -45,6 +46,7 @@ export function AccountForm() {
           return;
         }
 
+        await fetch("/api/account/ensure", { method: "POST" });
         router.push("/");
         router.refresh();
       }

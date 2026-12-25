@@ -6,9 +6,33 @@ import { MailIcon, PhoneIcon } from "@/components/ui/Icons";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setError("");
+    setSent(false);
+    const form = new FormData(event.currentTarget);
+    const response = await fetch("/api/support", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: String(form.get("name") ?? ""),
+        email: String(form.get("email") ?? ""),
+        phone: String(form.get("phone") ?? ""),
+        category: "General",
+        subject: "Website contact enquiry",
+        message: String(form.get("message") ?? ""),
+      }),
+    });
+    const result = await response.json() as { success?: boolean; reference?: string; error?: string };
+    if (!response.ok) {
+      setError(result.error ?? "We could not submit your message.");
+      return;
+    }
+    setReference(result.reference ?? "");
     setSent(true);
+    event.currentTarget.reset();
   };
 
   return (
@@ -29,9 +53,11 @@ export default function ContactPage() {
           <form onSubmit={submit}>
             <label>Name<input name="name" required /></label>
             <label>Email<input name="email" type="email" required /></label>
+            <label>Phone (optional)<input name="phone" /></label>
             <label>Message<textarea name="message" rows={5} required /></label>
             <button type="submit">Send message</button>
-            {sent && <p className="contact-success" role="status">Thank you. Your message is ready for the MAYDO support team.</p>}
+            {sent && <p className="contact-success" role="status">Message received. Reference: {reference}</p>}
+            {error && <p className="contact-success" role="alert">{error}</p>}
           </form>
         </div></section>
       </main>

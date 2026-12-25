@@ -159,6 +159,29 @@ enum NotificationStatus {
   READ
 }
 
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum RepairRequestStatus {
+  RECEIVED
+  ASSESSING
+  APPROVED
+  IN_PROGRESS
+  READY
+  COLLECTED
+  CANCELLED
+}
+
+enum RepairPriority {
+  NORMAL
+  URGENT
+}
+
 model User {
   id            String       @id @default(cuid())
   name          String
@@ -257,6 +280,8 @@ model StaffProfile {
   id          String   @id @default(cuid())
   userId      String   @unique
   staffNumber String   @unique
+  jobTitle    String?
+  department  String?
   active      Boolean  @default(true)
   createdAt   DateTime @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
@@ -1107,4 +1132,65 @@ model StoreSetting {
   updatedById String?
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
   updatedBy   User?    @relation("SettingUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model SupportTicket {
+  id             String              @id @default(cuid())
+  reference      String              @unique
+  customerId     String?
+  subject        String
+  category       String
+  message        String
+  status         SupportTicketStatus @default(OPEN)
+  priority       RepairPriority      @default(NORMAL)
+  customerEmail  String?
+  customerName   String?
+  customerPhone  String?
+  assignedUserId String?
+  resolvedAt     DateTime?           @db.Timestamptz(6)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(6)
+  notes          SupportTicketNote[]
+
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+  @@index([customerId, createdAt])
+  @@index([assignedUserId, status])
+}
+
+model SupportTicketNote {
+  id         String        @id @default(cuid())
+  ticketId   String
+  authorId   String?
+  body       String
+  isInternal Boolean       @default(true)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(6)
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+model RepairRequest {
+  id             String             @id @default(cuid())
+  reference      String             @unique
+  customerId     String?
+  customerName   String
+  customerEmail  String?
+  customerPhone  String
+  deviceType     String
+  brand          String?
+  model          String?
+  issueDescription String
+  status         RepairRequestStatus @default(RECEIVED)
+  priority       RepairPriority      @default(NORMAL)
+  assignedUserId String?
+  estimateAmount Decimal?            @db.Decimal(14, 2)
+  internalNotes  String?
+  receivedAt     DateTime            @default(now()) @db.Timestamptz(6)
+  resolvedAt     DateTime?           @db.Timestamptz(6)
+  updatedAt      DateTime            @updatedAt @db.Timestamptz(6)
+
+  @@index([status, receivedAt])
+  @@index([customerId, receivedAt])
+  @@index([assignedUserId, status])
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CategoryPage } from "@/components/shop/CategoryPage";
 import { CollectionLandingPage } from "@/components/shop/CollectionLandingPage";
 import { collectionPages } from "@/data/collections";
+import { listCatalogueProducts } from "@/server/catalog/catalog-service";
 
 type CollectionRouteProps = { params: Promise<{ slug: string }> };
 
@@ -35,6 +36,19 @@ export default async function CollectionRoute({ params }: CollectionRouteProps) 
   }
 
   if (collection.kind === "catalog") {
+    const products = await listCatalogueProducts({
+      category:
+        slug === "mobile-phones" ? "mobile-phones" :
+        slug === "headphones" ? "headphones-and-headsets" :
+        slug === "wireless-earbuds" ? "wireless-earbuds" :
+        slug === "speakers" ? "speakers" :
+        undefined,
+      brand:
+        slug === "iphone" ? "apple" :
+        slug === "samsung-phones" ? "samsung" :
+        slug === "redmi-phones" ? "redmi" :
+        undefined,
+    });
     return (
       <CategoryPage
         title={collection.title}
@@ -42,6 +56,7 @@ export default async function CollectionRoute({ params }: CollectionRouteProps) 
         category={collection.category}
         image={collection.image}
         productType={collection.productType}
+        products={products}
       />
     );
   }

@@ -25,8 +25,8 @@ export function SiteHeader() {
       <div className="utility-bar">
         <div className="container utility-inner">
           <div className="utility-left">
-            <a href="mailto:support@maydo.example"><MailIcon /> support@maydo.example</a>
-            <a href="tel:+00000000000"><PhoneIcon /> +00 000 000 000</a>
+            <Link href="/contact"><MailIcon /> Contact MAYDO</Link>
+            <Link href="/repairs"><PhoneIcon /> Repair enquiries</Link>
           </div>
           <div className="utility-right">
             <span><TruckIcon /> Delivery information</span>

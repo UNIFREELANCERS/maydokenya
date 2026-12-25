@@ -16,9 +16,14 @@ export default function AboutPage() {
           <p className="eyebrow">About MAYDO</p>
           <h1>Technology that moves with you.</h1>
           <p>
-            MAYDO brings together electronics and accessories for work, home and
-            everyday life. We are building a simpler way to discover technology
-            that fits the way you live.
+            Maydo Kenya offers smartphones, mobile accessories, audio gear,
+            creator equipment and device repair enquiries. Its store is on the
+            Mezzanine Floor of Adlife Plaza in Kilimani, Nairobi.
+          </p>
+          <p>
+            Walk-in hours are listed as 8:30 AM to 7:00 PM daily. MAYDO serves
+            customers across Kenya and helps shoppers choose technology based on
+            their needs and budget.
           </p>
           <Link className="button button-primary" href="/shop">Explore the collection</Link>
         </div>

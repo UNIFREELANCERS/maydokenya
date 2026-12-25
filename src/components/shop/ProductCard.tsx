@@ -1,36 +1,58 @@
 "use client";
 
 import type { Product } from "@/data/products";
+import type { CatalogueProduct } from "@/server/catalog/catalog-service";
 import { HeartIcon } from "@/components/ui/Icons";
 import { getProductImage } from "@/data/product-images";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
 import Image from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 
-export function ProductCard({ product }: { product: Product }) {
+type ProductCardProps = {
+  product: Product | CatalogueProduct;
+};
+
+export function ProductCard({ product }: ProductCardProps) {
   const [added, setAdded] = useState(false);
   const { addToCart, toggleWishlist, wishlistProductIds } = useStorefront();
-  const wishlisted = wishlistProductIds.includes(product.id);
+  const catalogueProduct = "slug" in product;
+  const savedId = catalogueProduct ? product.variantId : product.id;
+  const wishlisted = wishlistProductIds.includes(savedId);
+  const name = product.name;
+  const category = catalogueProduct ? product.categories[0] ?? "Electronics" : product.category;
+  const price = catalogueProduct ? Number(product.price) : product.price;
+  const originalPrice = catalogueProduct
+    ? product.compareAtPrice ? Number(product.compareAtPrice) : undefined
+    : product.originalPrice;
+  const badge = catalogueProduct ? (product.stock > 0 ? "New" : undefined) : product.badge;
+  const image = catalogueProduct ? product.image : getProductImage(product as Product);
 
   return (
     <article className="product-card">
-      <div className={`product-stage product-${product.type.toLowerCase()}`}>
-        {product.badge && <span className={`product-badge badge-${product.badge.toLowerCase()}`}>{product.badge}</span>}
-        <button type="button" className={`wishlist-button${wishlisted ? " active" : ""}`} aria-label={`${wishlisted ? "Remove" : "Add"} ${product.name} ${wishlisted ? "from" : "to"} wishlist`} aria-pressed={wishlisted} onClick={() => toggleWishlist(product.id)}>
+      <div className={`product-stage product-${catalogueProduct ? "catalogue" : product.type.toLowerCase()}`}>
+        {badge && <span className={`product-badge badge-${String(badge).toLowerCase()}`}>{badge}</span>}
+        <button type="button" className={`wishlist-button${wishlisted ? " active" : ""}`} aria-label={`${wishlisted ? "Remove" : "Add"} ${name} ${wishlisted ? "from" : "to"} wishlist`} aria-pressed={wishlisted} onClick={() => toggleWishlist(catalogueProduct ? product.variantId : product.id)}>
           <HeartIcon />
         </button>
-        <div className="product-art" role="img" aria-label={product.name}>
-          <Image src={getProductImage(product)} alt="" fill sizes="(max-width: 560px) 120px, 180px" />
+        <div className="product-art" role="img" aria-label={name}>
+          {image ? (
+            catalogueProduct ? (
+              <Image src={image} alt={name} fill unoptimized sizes="(max-width: 560px) 120px, 180px" />
+            ) : (
+              <Image src={image} alt={name} fill sizes="(max-width: 560px) 120px, 180px" />
+            )
+          ) : null}
         </div>
       </div>
       <div className="product-info">
-        <p>{product.category}</p>
-        <h2>{product.name}</h2>
+        <p>{category}</p>
+        <h2>{catalogueProduct ? <Link href={`/product/${product.slug}`}>{name}</Link> : name}</h2>
         <div className="product-price-row">
-          <strong>${product.price.toFixed(2)}</strong>
-          {product.originalPrice && <del>${product.originalPrice.toFixed(2)}</del>}
+          <strong>KSh {price.toLocaleString("en-KE", { maximumFractionDigits: 2 })}</strong>
+          {originalPrice && <del>KSh {originalPrice.toLocaleString("en-KE", { maximumFractionDigits: 2 })}</del>}
         </div>
-        <button type="button" className="add-to-cart" aria-label={`Add ${product.name} to cart`} onClick={() => { addToCart(product.id); setAdded(true); window.setTimeout(() => setAdded(false), 1400); }}>
+        <button type="button" className="add-to-cart" aria-label={`Add ${name} to cart`} onClick={() => { addToCart(catalogueProduct ? product.variantId : product.id); setAdded(true); window.setTimeout(() => setAdded(false), 1400); }}>
           {added ? "Added" : "Add to Cart"}
         </button>
       </div>

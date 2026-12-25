@@ -10,9 +10,9 @@ export function Footer() {
           <p>Modern electronics and everyday technology, thoughtfully selected for life in motion.</p>
         </div>
         <div className="footer-column"><h2>Shop</h2><Link href="/shop">All products</Link><Link href="/shop?category=Gadgets">Gadgets</Link><Link href="/shop?category=Audio">Audio</Link><Link href="/shop?category=Smart%20Devices">Smart devices</Link></div>
-        <div className="footer-column"><h2>Customer care</h2><Link href="/shop">Delivery information</Link><Link href="/shop">Returns</Link><Link href="/shop">Track order</Link><Link href="/shop">Customer support</Link></div>
-        <div className="footer-column"><h2>About MAYDO</h2><Link href="/">Our approach</Link><Link href="/shop">Product collections</Link><Link href="/shop">Popular picks</Link></div>
-        <div className="footer-column"><h2>Support</h2><p>Customer support is available through the MAYDO service desk.</p><Link href="/shop">Visit support</Link></div>
+        <div className="footer-column"><h2>Customer care</h2><Link href="/delivery">Delivery information</Link><Link href="/returns">Returns</Link><Link href="/track-order">Track order</Link><Link href="/contact">Customer support</Link></div>
+        <div className="footer-column"><h2>About MAYDO</h2><Link href="/about">Our story</Link><Link href="/repairs">Device repairs</Link><Link href="/faq">FAQs</Link></div>
+        <div className="footer-column"><h2>Support</h2><p>Customer support is available through the MAYDO service desk.</p><Link href="/contact">Visit support</Link></div>
       </div>
       <div className="container footer-bottom"><p>© 2026 MAYDO. All rights reserved.</p><div><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms</Link></div></div>
     </footer>

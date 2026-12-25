@@ -1,19 +1,21 @@
+export type StorefrontProductId = string | number;
+
 export type CartItem = {
-  productId: number;
+  productId: StorefrontProductId;
   quantity: number;
 };
 
 export type StorefrontState = {
   cartItems: CartItem[];
-  wishlistProductIds: number[];
+  wishlistProductIds: StorefrontProductId[];
 };
 
 export type StorefrontAction =
   | { type: "restore"; state: StorefrontState }
-  | { type: "add-to-cart"; productId: number }
-  | { type: "set-cart-quantity"; productId: number; quantity: number }
-  | { type: "remove-from-cart"; productId: number }
-  | { type: "toggle-wishlist"; productId: number };
+  | { type: "add-to-cart"; productId: StorefrontProductId }
+  | { type: "set-cart-quantity"; productId: StorefrontProductId; quantity: number }
+  | { type: "remove-from-cart"; productId: StorefrontProductId }
+  | { type: "toggle-wishlist"; productId: StorefrontProductId };
 
 export const emptyStorefrontState: StorefrontState = {
   cartItems: [],

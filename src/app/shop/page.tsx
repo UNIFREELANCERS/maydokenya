@@ -2,13 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ShopCatalog } from "@/components/shop/ShopCatalog";
+import { listCatalogueProducts } from "@/server/catalog/catalog-service";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Shop | MAYDO",
   description: "Browse MAYDO electronics and everyday technology accessories.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const products = await listCatalogueProducts({ query: q });
+
   return (
     <>
       <SiteHeader />
@@ -26,7 +36,7 @@ export default function ShopPage() {
         </section>
         <section className="shop-section">
           <div className="container">
-            <ShopCatalog />
+            <ShopCatalog products={products} />
           </div>
         </section>
       </main>

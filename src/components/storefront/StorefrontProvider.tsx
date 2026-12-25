@@ -23,11 +23,11 @@ const emptySnapshot = JSON.stringify(emptyStorefrontState);
 const storedStateSchema = z.object({
   cartItems: z.array(
     z.object({
-      productId: z.number().int().positive(),
+      productId: z.union([z.number().int().positive(), z.string().min(1)]),
       quantity: z.number().int().min(1).max(99),
     }),
   ),
-  wishlistProductIds: z.array(z.number().int().positive()),
+  wishlistProductIds: z.array(z.union([z.number().int().positive(), z.string().min(1)])),
 }).superRefine((state, context) => {
   const cartIds = state.cartItems.map((item) => item.productId);
   const wishlistIds = state.wishlistProductIds;
@@ -102,13 +102,13 @@ function notifyListeners() {
 
 type StorefrontContextValue = {
   cartItems: StorefrontState["cartItems"];
-  wishlistProductIds: number[];
+  wishlistProductIds: (string | number)[];
   cartCount: number;
   storageError: string | null;
-  addToCart: (productId: number) => void;
-  setCartQuantity: (productId: number, quantity: number) => void;
-  removeFromCart: (productId: number) => void;
-  toggleWishlist: (productId: number) => void;
+  addToCart: (productId: string | number) => void;
+  setCartQuantity: (productId: string | number, quantity: number) => void;
+  removeFromCart: (productId: string | number) => void;
+  toggleWishlist: (productId: string | number) => void;
 };
 
 const StorefrontContext = createContext<StorefrontContextValue | null>(null);
@@ -130,19 +130,19 @@ export function StorefrontProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const addToCart = useCallback((productId: number) => {
+  const addToCart = useCallback((productId: string | number) => {
     applyAction({ type: "add-to-cart", productId });
   }, [applyAction]);
 
-  const setCartQuantity = useCallback((productId: number, quantity: number) => {
+  const setCartQuantity = useCallback((productId: string | number, quantity: number) => {
     applyAction({ type: "set-cart-quantity", productId, quantity });
   }, [applyAction]);
 
-  const removeFromCart = useCallback((productId: number) => {
+  const removeFromCart = useCallback((productId: string | number) => {
     applyAction({ type: "remove-from-cart", productId });
   }, [applyAction]);
 
-  const toggleWishlist = useCallback((productId: number) => {
+  const toggleWishlist = useCallback((productId: string | number) => {
     applyAction({ type: "toggle-wishlist", productId });
   }, [applyAction]);
 

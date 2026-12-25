@@ -16,6 +16,7 @@
     "db:validate": "prisma validate",
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed-catalog": "node -r dotenv/config ./node_modules/tsx/dist/cli.mjs ./scripts/seed-catalog.ts",
     "db:bootstrap-admin": "node -r dotenv/config ./node_modules/tsx/dist/cli.mjs ./scripts/bootstrap-admin.ts"
   },
   "dependencies": {
