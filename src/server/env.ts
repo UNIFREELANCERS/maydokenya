@@ -21,6 +21,10 @@ const serverEnvSchema = z
       (value) => (value === "" ? undefined : value),
       z.string().min(32).optional(),
     ),
+    ADMIN_BOOTSTRAP_TOKEN: z.preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.string().min(32).max(512).optional(),
+    ),
     PAYSTACK_MODE: z.enum(["test", "live"]).default("test"),
     PAYSTACK_SECRET_KEY: optionalSecret,
     PAYSTACK_WEBHOOK_SECRET: optionalSecret,

@@ -22,6 +22,13 @@ auth, Paystack, M-Pesa, or Cloudinary secrets with `NEXT_PUBLIC_`. Apply
 committed migrations with `npm run db:migrate:deploy` from a trusted
 environment configured with `DIRECT_URL`; Vercel builds do not run migrations.
 
+For first-owner setup, configure `ADMIN_BOOTSTRAP_TOKEN` as a private Vercel
+environment variable with at least 32 characters. After the database migration
+is applied, create an account at `/account`, sign in, and open `/admin/setup`
+to claim the single owner role. The claim is transactionally recorded and
+cannot be repeated. Remove `ADMIN_BOOTSTRAP_TOKEN` from Vercel after the owner
+has been set up, then redeploy.
+
 The initial migration creates the application tables but does not insert
 catalog, staff, inventory, or other business records. Seed only verified
 business data after the owner has supplied it.

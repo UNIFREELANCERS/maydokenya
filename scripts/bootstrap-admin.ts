@@ -1,9 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, UserStatus } from "../src/generated/prisma/client";
-import {
-  permissionDefinitions,
-  roleDefinitions,
-} from "../src/server/auth/permissions";
+import { bootstrapOwner } from "../src/server/auth/bootstrap-owner";
 
 const databaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
 const adminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
@@ -24,7 +21,7 @@ const prisma = new PrismaClient({
 });
 
 try {
-  await prisma.$transaction(async (transaction) => {
+  const bootstrapped = await prisma.$transaction(async (transaction) => {
     const user = await transaction.user.findUnique({
       where: { email: adminEmail },
       select: { id: true, status: true },
@@ -34,70 +31,12 @@ try {
       throw new Error("The requested owner account does not exist or is inactive.");
     }
 
-    for (const permission of permissionDefinitions) {
-      await transaction.permission.upsert({
-        where: { code: permission.code },
-        create: permission,
-        update: { description: permission.description },
-      });
-    }
-
-    for (const roleDefinition of roleDefinitions) {
-      const { permissions, ...roleData } = roleDefinition;
-      const role = await transaction.role.upsert({
-        where: { code: roleData.code },
-        create: { ...roleData, isSystem: true },
-        update: {
-          name: roleData.name,
-          description: roleData.description,
-          isSystem: true,
-        },
-      });
-
-      for (const permissionCode of permissions) {
-        const permission = await transaction.permission.findUniqueOrThrow({
-          where: { code: permissionCode },
-          select: { id: true },
-        });
-
-        await transaction.rolePermission.upsert({
-          where: {
-            roleId_permissionId: {
-              roleId: role.id,
-              permissionId: permission.id,
-            },
-          },
-          create: {
-            roleId: role.id,
-            permissionId: permission.id,
-          },
-          update: {},
-        });
-      }
-    }
-
-    const ownerRole = await transaction.role.findUniqueOrThrow({
-      where: { code: "OWNER" },
-      select: { id: true },
-    });
-
-    await transaction.staffProfile.upsert({
-      where: { userId: user.id },
-      create: { userId: user.id, staffNumber, active: true },
-      update: { staffNumber, active: true },
-    });
-
-    await transaction.userRole.upsert({
-      where: {
-        userId_roleId: {
-          userId: user.id,
-          roleId: ownerRole.id,
-        },
-      },
-      create: { userId: user.id, roleId: ownerRole.id },
-      update: {},
-    });
+    return bootstrapOwner(transaction, { userId: user.id, staffNumber });
   });
+
+  if (!bootstrapped) {
+    throw new Error("The initial owner has already been configured.");
+  }
 } finally {
   await prisma.$disconnect();
 }
