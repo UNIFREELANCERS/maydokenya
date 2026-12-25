@@ -57,6 +57,8 @@ function CheckoutContent() {
   );
 
   const subtotal = lines.reduce((total, line) => total + Number(line.item.price) * line.quantity, 0);
+  const formatKsh = (amount: number) =>
+    `KSh ${amount.toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const stockError = lines.find((line) =>
     line.item.stockConfirmed &&
     (line.item.stock <= 0 || line.quantity > line.item.stock),
@@ -111,7 +113,7 @@ function CheckoutContent() {
             <p className="eyebrow">Secure checkout</p>
             <h1>Delivery and payment</h1>
             {lines.length === 0 ? (
-              <p className="customer-empty">Your cart is empty or products have not been confirmed in the database.</p>
+              <p className="customer-empty">Your cart is empty. Add a product before continuing to checkout.</p>
             ) : (
               <form className="checkout-form" onSubmit={submitCheckout}>
                 <label>Full name<input name="name" required /></label>
@@ -122,11 +124,11 @@ function CheckoutContent() {
                 <label>Address line 2<input name="addressLine2" /></label>
                 <label className="checkout-full">Delivery instructions<textarea name="deliveryInstructions" rows={3} /></label>
                 <label className="checkout-full">Payment method
-                  <select name="paymentMethod" required>
-                    <option value="COD">Cash on delivery</option>
+                  <select name="paymentMethod" required defaultValue={directVariantId ? "MPESA" : "COD"}>
                     <option value="MPESA">M-Pesa</option>
-                    <option value="BANK_TRANSFER">Bank transfer</option>
                     <option value="CARD">Card</option>
+                    <option value="BANK_TRANSFER">Bank transfer</option>
+                    <option value="COD">Cash on delivery</option>
                   </select>
                 </label>
                 {(message || stockError) && (
@@ -145,13 +147,13 @@ function CheckoutContent() {
           <aside className="checkout-summary">
             <h2>Order summary</h2>
             {lines.map((line) => (
-              <div key={line.item.variantId}>
-                <span>{line.item.name} × {line.quantity}{line.item.stockConfirmed && line.item.stock <= 0 ? " — out of stock" : line.item.stockConfirmed && line.quantity > line.item.stock ? ` — only ${line.item.stock} available` : " — available for ordering"}</span>
-                <strong>KES {(Number(line.item.price) * line.quantity).toLocaleString("en-KE")}</strong>
+              <div className="checkout-summary-line" key={line.item.variantId}>
+                <span>{line.item.name} × {line.quantity}</span>
+                <strong>{formatKsh(Number(line.item.price) * line.quantity)}</strong>
               </div>
             ))}
-            <div className="checkout-total"><span>Total</span><strong>KES {subtotal.toLocaleString("en-KE")}</strong></div>
-            <p>Delivery and taxes are confirmed before payment activation.</p>
+            <div className="checkout-total"><span>Total</span><strong>{formatKsh(subtotal)}</strong></div>
+            <p>Delivery and any taxes are confirmed before payment is activated.</p>
             <Link href="/cart">Edit cart</Link>
           </aside>
         </div>
