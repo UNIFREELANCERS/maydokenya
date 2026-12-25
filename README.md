@@ -39,7 +39,8 @@ business data after the owner has supplied it.
   database.
 - `npm run db:generate` generates the typed Prisma client.
 - `npm run db:migrate:dev` creates/applies development migrations.
-- `npm run db:migrate:deploy` applies committed migrations in deployment.
+- `npm run db:migrate:deploy` applies committed migrations. Vercel production
+  builds run this before the Next.js build; preview builds do not migrate.
 - `npm run db:bootstrap-admin` grants the `OWNER` role to an existing active
   account when `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_STAFF_NUMBER` are
   set for that one-time command. Never expose those values publicly.
