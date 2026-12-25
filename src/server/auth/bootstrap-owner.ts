@@ -6,14 +6,10 @@ import {
 
 export const OWNER_BOOTSTRAP_SETTING_KEY = "security.ownerBootstrapCompleted";
 
-const OWNER_BOOTSTRAP_LOCK_ID = 742801965;
-
 export async function bootstrapOwner(
   transaction: Prisma.TransactionClient,
   input: { userId: string; staffNumber: string },
 ): Promise<boolean> {
-  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(${OWNER_BOOTSTRAP_LOCK_ID})`;
-
   const completed = await transaction.storeSetting.findUnique({
     where: { key: OWNER_BOOTSTRAP_SETTING_KEY },
     select: { key: true },

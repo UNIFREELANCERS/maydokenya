@@ -77,30 +77,33 @@ export async function POST(request: NextRequest) {
   }
 
   const prisma = getPrismaClient();
-  const result = await prisma.$transaction(async (transaction) => {
-    const user = await transaction.user.findUnique({
-      where: { id: session.user.id },
-      select: { status: true },
-    });
+  const result = await prisma.$transaction(
+    async (transaction) => {
+      const user = await transaction.user.findUnique({
+        where: { id: session.user.id },
+        select: { status: true },
+      });
 
-    if (!user || user.status !== UserStatus.ACTIVE) {
-      return "inactive" as const;
-    }
+      if (!user || user.status !== UserStatus.ACTIVE) {
+        return "inactive" as const;
+      }
 
-    const existingStaff = await transaction.staffProfile.findUnique({
-      where: { userId: session.user.id },
-      select: { staffNumber: true },
-    });
-    const staffNumber =
-      existingStaff?.staffNumber ??
-      `MAYDO-OWNER-${session.user.id.slice(-8).toUpperCase()}`;
-    const created = await bootstrapOwner(transaction, {
-      userId: session.user.id,
-      staffNumber,
-    });
+      const existingStaff = await transaction.staffProfile.findUnique({
+        where: { userId: session.user.id },
+        select: { staffNumber: true },
+      });
+      const staffNumber =
+        existingStaff?.staffNumber ??
+        `MAYDO-OWNER-${session.user.id.slice(-8).toUpperCase()}`;
+      const created = await bootstrapOwner(transaction, {
+        userId: session.user.id,
+        staffNumber,
+      });
 
-    return created ? ("created" as const) : ("completed" as const);
-  });
+      return created ? ("created" as const) : ("completed" as const);
+    },
+    { maxWait: 15_000, timeout: 120_000 },
+  );
 
   if (result === "inactive") {
     return NextResponse.json({ error: "This account cannot claim owner access." }, {

@@ -22,18 +22,21 @@ async function main() {
   });
 
   try {
-    const bootstrapped = await prisma.$transaction(async (transaction) => {
-      const user = await transaction.user.findUnique({
-        where: { email: adminEmail },
-        select: { id: true, status: true },
-      });
+    const bootstrapped = await prisma.$transaction(
+      async (transaction) => {
+        const user = await transaction.user.findUnique({
+          where: { email: adminEmail },
+          select: { id: true, status: true },
+        });
 
-      if (!user || user.status !== UserStatus.ACTIVE) {
-        throw new Error("The requested owner account does not exist or is inactive.");
-      }
+        if (!user || user.status !== UserStatus.ACTIVE) {
+          throw new Error("The requested owner account does not exist or is inactive.");
+        }
 
-      return bootstrapOwner(transaction, { userId: user.id, staffNumber });
-    });
+        return bootstrapOwner(transaction, { userId: user.id, staffNumber });
+      },
+      { maxWait: 15_000, timeout: 120_000 },
+    );
 
     if (!bootstrapped) {
       throw new Error("The initial owner has already been configured.");
