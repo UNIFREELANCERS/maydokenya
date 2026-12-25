@@ -1965,6 +1965,7 @@ html[data-theme="dark"] .contact-success { color: #8ce0b1; }
   inset: 0;
   overflow: hidden;
   isolation: isolate;
+  pointer-events: none;
 }
 
 .myado-intro-curtain {
