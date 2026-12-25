@@ -9,7 +9,7 @@
     "prebuild": "prisma generate",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/server/payments/paystack-signature.test.ts src/data/storefront-state.test.ts",
+    "test": "tsx --test src/server/payments/paystack-signature.test.ts src/data/storefront-state.test.ts src/server/admin/order-workflows.test.ts",
     "pretypecheck": "prisma generate",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",

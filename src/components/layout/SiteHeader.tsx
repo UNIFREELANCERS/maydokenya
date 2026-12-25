@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { BagIcon, ChevronIcon, HeartIcon, MailIcon, MenuIcon, PhoneIcon, SearchIcon, TruckIcon, UserIcon } from "@/components/ui/Icons";
 import { navigationItems } from "@/data/collections";
 import { useStorefront } from "@/components/storefront/StorefrontProvider";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -43,6 +44,7 @@ export function SiteHeader() {
             <input id="site-search" name="q" type="search" placeholder="Search for gadgets, accessories and more..." />
           </form>
           <div className="header-actions">
+            <ThemeToggle />
             <Link href="/account" className="header-action account-action" aria-label="My Account"><span className="action-icon"><UserIcon /></span><span><small>My Account</small><strong>Login</strong></span></Link>
             <Link href="/wishlist" className="header-action" aria-label={`Wishlist, ${wishlistProductIds.length} items`}><span className="action-icon"><HeartIcon /></span><span className="action-label">Wishlist</span></Link>
             <Link href="/cart" className="header-action cart-action" aria-label={`Shopping cart, ${cartCount} items`}><span className="action-icon"><BagIcon /><b>{cartCount}</b></span><span className="action-label">Cart</span></Link>

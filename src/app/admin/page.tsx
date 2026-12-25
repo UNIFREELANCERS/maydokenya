@@ -4,22 +4,39 @@ import { notFound, redirect } from "next/navigation";
 import { getAuthorizationContext } from "@/server/auth/authorization";
 import { getPrismaClient } from "@/server/db/prisma";
 import { AdminOverviewCharts } from "@/components/admin/AdminOverviewCharts";
+import { AdminSidebar } from "@/components/admin/AdminSidebar";
 
-export default function AdminDashboardPage() {
+export const instant = false;
+
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
+  const { range = "7d" } = await searchParams;
   return (
     <Suspense fallback={<main className="admin-loading" role="status">Loading administration…</main>}>
-      <AdminDashboardContent />
+      <AdminDashboardContent range={range} />
     </Suspense>
   );
 }
 
-async function AdminDashboardContent() {
+async function AdminDashboardContent({ range }: { range: string }) {
   const authorization = await getAuthorizationContext();
   if (!authorization) redirect("/account");
   if (!authorization.permissions.has("dashboard:read")) notFound();
 
   const prisma = getPrismaClient();
   const now = new Date();
+  const startDate = new Date(now);
+  if (range === "today") startDate.setHours(0, 0, 0, 0);
+  else if (range === "30d") startDate.setDate(now.getDate() - 29);
+  else if (range === "month") startDate.setDate(1);
+  else if (range === "last-month") {
+    startDate.setMonth(now.getMonth() - 1, 1);
+    startDate.setHours(0, 0, 0, 0);
+  } else if (range === "year") startDate.setMonth(0, 1);
+  else startDate.setDate(now.getDate() - 6);
   const sevenDaysAgo = new Date(now);
   sevenDaysAgo.setDate(now.getDate() - 6);
   const thirtyDaysAgo = new Date(now);
@@ -35,6 +52,9 @@ async function AdminDashboardContent() {
     inventoryBalances,
     recentPayments,
     recentOrders,
+    deliveredOrders,
+    periodOrders,
+    failedPayments,
   ] = await Promise.all([
     prisma.payment.findMany({ where: { status: "SUCCEEDED" } }),
     prisma.expense.findMany({ where: { status: "PAID" }, include: { category: true } }),
@@ -45,12 +65,15 @@ async function AdminDashboardContent() {
     prisma.inventoryBalance.findMany({ include: { variant: { include: { product: true } } } }),
     prisma.payment.findMany({ orderBy: { createdAt: "desc" }, take: 8, include: { order: true } }),
     prisma.order.findMany({ orderBy: { placedAt: "desc" }, take: 8 }),
+    prisma.order.count({ where: { status: "FULFILLED" } }),
+    prisma.order.findMany({ where: { placedAt: { gte: startDate } }, select: { total: true } }),
+    prisma.payment.count({ where: { status: "FAILED" } }),
   ]);
 
   const totalIncome = succeededPayments.reduce((total, payment) => total + Number(payment.amount), 0);
   const totalExpenses = paidExpenses.reduce((total, expense) => total + Number(expense.amount), 0);
-  const averageOrderValue = orderCount > 0
-    ? recentOrders.reduce((total, order) => total + Number(order.total), 0) / Math.max(recentOrders.length, 1)
+  const averageOrderValue = periodOrders.length > 0
+    ? periodOrders.reduce((total, order) => total + Number(order.total), 0) / periodOrders.length
     : 0;
   const lowStockCount = inventoryBalances.filter((balance) =>
     balance.onHandQuantity - balance.reservedQuantity <= balance.reorderLevel,
@@ -102,45 +125,51 @@ async function AdminDashboardContent() {
     { label: "Customers", value: customerCount },
     { label: "Published products", value: publishedProducts },
     { label: "Low-stock products", value: lowStockCount },
+    { label: "Delivered orders", value: deliveredOrders },
   ];
 
   return (
     <main className="admin-shell">
-      <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/"><span>MAYDO</span><small>ADMINISTRATION</small></Link>
-        <nav aria-label="Administration">
-          <Link className="admin-nav-active" href="/admin">Overview</Link>
-          <Link href="/admin/products">Products</Link>
-          <Link href="/admin/categories">Categories & brands</Link>
-          <Link href="/admin/orders">Orders</Link>
-          <Link href="/admin/inventory">Inventory</Link>
-          <Link href="/admin/customers">Customers</Link>
-          <Link href="/admin/payments">Payments</Link>
-          <Link href="/admin/deliveries">Deliveries</Link>
-          <p>Business</p>
-          <Link href="/admin/analytics">Sales analytics</Link>
-          <Link href="/admin/expenses">Expenses</Link>
-          <Link href="/admin/suppliers">Suppliers</Link>
-          <Link href="/admin/marketing">Marketing</Link>
-          <Link href="/admin/repairs">Repair requests</Link>
-          <p>Management</p>
-          <Link href="/admin/support">Customer support</Link>
-          <Link href="/admin/staff">Staff & roles</Link>
-          <Link href="/admin/audit">Audit logs</Link>
-          <Link href="/admin/settings">Store settings</Link>
-        </nav>
-        <p className="admin-sidebar-note">Signed in as <strong>{authorization.name}</strong></p>
-      </aside>
+      <AdminSidebar
+        signedInName={authorization.name}
+        permissions={[...authorization.permissions]}
+      />
 
       <section className="admin-main">
         <header className="admin-page-heading">
           <div><p className="admin-eyebrow">Business overview</p><h1>Good to see you, {authorization.name.split(" ")[0]}.</h1></div>
-          <div className="admin-heading-actions"><button type="button">Last 7 days</button><button type="button" aria-label="Notifications">●</button></div>
+          <div className="admin-heading-actions">
+            <Link className="admin-header-search" href="/admin/products">Search products</Link>
+            <Link className="admin-notification-button" href="/admin/notifications" aria-label="Notifications">
+              <span aria-hidden="true">◎</span>{failedPayments > 0 ? <b>{failedPayments}</b> : null}
+            </Link>
+            <div className="admin-profile-chip"><span>{authorization.name.charAt(0).toUpperCase()}</span><div><strong>{authorization.name}</strong><small>Administrator</small></div></div>
+          </div>
         </header>
 
+        <div className="admin-filter-bar" aria-label="Dashboard date range">
+          {[
+            ["today", "Today"],
+            ["7d", "Last 7 days"],
+            ["30d", "Last 30 days"],
+            ["month", "This month"],
+            ["last-month", "Last month"],
+            ["year", "This year"],
+          ].map(([value, label]) => (
+            <Link key={value} href={`/admin?range=${value}`} className={range === value ? "active" : ""}>{label}</Link>
+          ))}
+        </div>
+
+        <div className="admin-alert-strip" aria-label="Operational alerts">
+          <Link href="/admin/inventory"><span className="admin-alert-dot warning" /><strong>{lowStockCount}</strong><small>Low-stock items</small></Link>
+          <Link href="/admin/orders"><span className="admin-alert-dot" /><strong>{pendingOrders}</strong><small>Pending orders</small></Link>
+          <Link href="/admin/payments"><span className="admin-alert-dot critical" /><strong>{failedPayments}</strong><small>Failed payments</small></Link>
+          <Link href="/admin/support"><span className="admin-alert-dot" /><strong>{customerCount}</strong><small>Registered customers</small></Link>
+        </div>
+
         <div className="admin-metrics">
-          {metrics.map((metric) => (
-            <article className={`admin-metric-card tone-${metric.tone}`} key={metric.label}>
+          {metrics.map((metric, index) => (
+            <article className={`admin-metric-card tone-${metric.tone} admin-metric-${index + 1}`} key={metric.label}>
               <p>{metric.label}</p><strong>{metric.value}</strong>
             </article>
           ))}
@@ -180,7 +209,12 @@ async function AdminDashboardContent() {
                 <table className="admin-orders-table">
                   <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
                   <tbody>{recentOrders.map((order) => (
-                    <tr key={order.id}><td>{order.number}</td><td>{order.customerNameSnapshot}</td><td>{order.currency} {order.total.toFixed(2)}</td><td><span className="admin-status">{order.status.toLowerCase().replaceAll("_", " ")}</span></td></tr>
+                    <tr key={order.id}>
+                      <td><Link className="admin-order-link" href={`/admin/orders/${order.id}`}>{order.number}</Link></td>
+                      <td>{order.customerNameSnapshot}</td>
+                      <td>{order.currency} {order.total.toFixed(2)}</td>
+                      <td><span className="admin-status">{order.status.toLowerCase().replaceAll("_", " ")}</span></td>
+                    </tr>
                   ))}</tbody>
                 </table>
               </div>

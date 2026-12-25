@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/layout/SiteHeader";
 import { AccountForm } from "@/components/account/AccountForm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAuth } from "@/server/auth";
+import Image from "next/image";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "My Account | MAYDO",
@@ -18,17 +19,16 @@ export default async function AccountPage() {
     redirect("/account/dashboard");
   }
   return (
-    <>
-      <SiteHeader />
-      <main className="storefront-page">
-        <div className="container">
-          <div className="storefront-page-heading">
-            <p className="eyebrow">MAYDO account</p>
-            <h1>Your account</h1>
-          </div>
-          <AccountForm />
-        </div>
-      </main>
-    </>
+    <main className="auth-shell">
+      <div className="auth-orbit auth-orbit-one" aria-hidden="true" />
+      <div className="auth-orbit auth-orbit-two" aria-hidden="true" />
+      <div className="auth-brand-top">
+        <Link href="/" aria-label="MAYDO home">
+          <Image src="/maydologo.jpg" alt="MAYDO" width={54} height={54} priority />
+        </Link>
+      </div>
+      <AccountForm />
+      <p className="auth-footer"><Link href="/shop">Continue shopping</Link><span aria-hidden="true">•</span><Link href="/support">Need help?</Link></p>
+    </main>
   );
 }

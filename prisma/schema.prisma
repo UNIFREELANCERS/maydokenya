@@ -52,12 +52,23 @@ enum CartStatus {
 }
 
 enum OrderStatus {
+  PENDING
   PENDING_PAYMENT
+  AWAITING_PAYMENT
+  PAYMENT_VERIFICATION
   CONFIRMED
   PROCESSING
+  PACKED
+  READY_FOR_DISPATCH
+  DISPATCHED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED_DELIVERY
   PARTIALLY_FULFILLED
   FULFILLED
   CANCELLED
+  RETURN_REQUESTED
+  RETURNED
   REFUNDED
 }
 
@@ -111,9 +122,13 @@ enum BankTransferStatus {
 
 enum DeliveryStatus {
   PENDING
+  AWAITING_DISPATCH
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
   READY
   DISPATCHED
-  IN_TRANSIT
   DELIVERED
   FAILED
   RETURNED
@@ -182,6 +197,31 @@ enum RepairPriority {
   URGENT
 }
 
+enum ReturnStatus {
+  REQUESTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  AWAITING_RETURN
+  RECEIVED
+  INSPECTED
+  REFUND_PENDING
+  COMPLETED
+}
+
+enum ReturnItemCondition {
+  RESALABLE
+  DAMAGED
+  UNKNOWN
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
 model User {
   id            String       @id @default(cuid())
   name          String
@@ -206,6 +246,9 @@ model User {
   verifiedTransfers BankTransferRecord[] @relation("TransferVerifier")
   updatedSettings StoreSetting[] @relation("SettingUpdater")
   createdExpenses Expense[] @relation("ExpenseCreator")
+  assignedDeliveries Delivery[] @relation("DeliveryAssignee")
+  deliveryAttempts DeliveryAttempt[] @relation("DeliveryAttemptActor")
+  assignedOrders Order[] @relation("OrderAssignee")
 
   @@index([status, createdAt])
 }
@@ -272,6 +315,7 @@ model Customer {
   reviews           ProductReview[]
   couponRedemptions CouponRedemption[]
   storefrontEvents  StorefrontEvent[]
+  returnRequests    ReturnRequest[]
 
   @@index([createdAt])
 }
@@ -704,14 +748,18 @@ model Order {
   placedAt                 DateTime             @default(now()) @db.Timestamptz(6)
   paidAt                   DateTime?            @db.Timestamptz(6)
   cancelledAt              DateTime?            @db.Timestamptz(6)
+  cancellationReason       String?
+  assignedStaffId          String?
   createdAt                DateTime             @default(now()) @db.Timestamptz(6)
   updatedAt                DateTime             @updatedAt @db.Timestamptz(6)
   customer                 Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedStaff            User?                @relation("OrderAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
   items                    OrderItem[]
   statusHistory            OrderStatusHistory[]
   payments                 Payment[]
   deliveries               Delivery[]
   couponRedemptions        CouponRedemption[]
+  returnRequests           ReturnRequest[]
 
   @@index([customerId, placedAt])
   @@index([status, placedAt])
@@ -740,6 +788,7 @@ model OrderItem {
   reservations             StockReservation[]
   stockMovements           StockMovement[]
   review                   ProductReview?
+  returnItems              ReturnItem[]
 
   @@index([orderId])
   @@index([productId])
@@ -909,12 +958,20 @@ model Delivery {
   promisedAt       DateTime?      @db.Timestamptz(6)
   dispatchedAt     DateTime?      @db.Timestamptz(6)
   deliveredAt      DateTime?      @db.Timestamptz(6)
+  assignedStaffId  String?
+  proofUrl         String?
+  proofNote        String?
+  codAmount        Decimal?       @db.Decimal(14, 2)
+  codCollected     Boolean        @default(false)
+  codCollectedAt   DateTime?      @db.Timestamptz(6)
   createdAt        DateTime       @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime       @updatedAt @db.Timestamptz(6)
   order            Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
   zone             DeliveryZone?  @relation(fields: [zoneId], references: [id], onDelete: SetNull)
   method           DeliveryMethod? @relation(fields: [methodId], references: [id], onDelete: SetNull)
+  assignedStaff    User?           @relation("DeliveryAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
   events           DeliveryEvent[]
+  attempts         DeliveryAttempt[]
 
   @@index([orderId, createdAt])
   @@index([status, promisedAt])
@@ -934,6 +991,22 @@ model DeliveryEvent {
 
   @@unique([provider, providerEventId])
   @@index([deliveryId, occurredAt])
+}
+
+model DeliveryAttempt {
+  id              String         @id @default(cuid())
+  deliveryId      String
+  actorUserId     String?
+  status          DeliveryStatus
+  reason          String?
+  proofUrl        String?
+  notes           String?
+  attemptedAt     DateTime       @default(now()) @db.Timestamptz(6)
+  delivery        Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  actor           User?          @relation("DeliveryAttemptActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([deliveryId, attemptedAt])
+  @@index([actorUserId, attemptedAt])
 }
 
 model ProductReview {
@@ -1025,6 +1098,58 @@ model CouponRedemption {
 
   @@index([couponId, redeemedAt])
   @@index([customerId, redeemedAt])
+}
+
+model ReturnRequest {
+  id             String             @id @default(cuid())
+  reference      String             @unique
+  orderId        String
+  customerId     String?
+  status         ReturnStatus       @default(REQUESTED)
+  reason         String
+  resolutionNote String?
+  requestedAt    DateTime           @default(now()) @db.Timestamptz(6)
+  completedAt    DateTime?          @db.Timestamptz(6)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(6)
+  items          ReturnItem[]
+  order          Order              @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer       Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, requestedAt])
+  @@index([status, requestedAt])
+  @@index([customerId, requestedAt])
+}
+
+model ReturnItem {
+  id                String               @id @default(cuid())
+  returnRequestId   String
+  orderItemId       String
+  quantity          Int
+  condition         ReturnItemCondition @default(UNKNOWN)
+  inspectionNote    String?
+  returnRequest     ReturnRequest        @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  orderItem         OrderItem            @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([returnRequestId])
+  @@index([orderItemId])
+}
+
+model Campaign {
+  id             String         @id @default(cuid())
+  name           String
+  status         CampaignStatus @default(DRAFT)
+  channel        String
+  audience       String?
+  subject        String?
+  content        String?
+  startsAt       DateTime?
+  endsAt         DateTime?
+  sentCount      Int            @default(0)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(6)
+
+  @@index([status, startsAt])
+  @@index([channel, status])
 }
 
 model TaxPolicy {

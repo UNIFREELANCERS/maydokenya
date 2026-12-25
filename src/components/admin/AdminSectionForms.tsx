@@ -112,6 +112,10 @@ export function AdminSectionForms({
             ? "/api/admin/staff"
             : section === "settings"
               ? "/api/admin/settings"
+              : section === "campaigns"
+                ? "/api/admin/campaigns"
+                : section === "returns"
+                  ? "/api/admin/returns"
               : "";
 
     const body =
@@ -139,6 +143,24 @@ export function AdminSectionForms({
                 roleCode: String(form.get("roleCode") ?? "CUSTOMER_SUPPORT"),
                 active: form.get("active") === "on",
               }
+            : section === "campaigns"
+              ? {
+                  name: String(form.get("name") ?? ""),
+                  channel: String(form.get("channel") ?? "IN_APP"),
+                  audience: String(form.get("audience") ?? ""),
+                  subject: String(form.get("subject") ?? ""),
+                  content: String(form.get("content") ?? ""),
+                  status: String(form.get("status") ?? "DRAFT"),
+                }
+              : section === "returns"
+                ? {
+                    orderId: String(form.get("orderId") ?? ""),
+                    reason: String(form.get("reason") ?? ""),
+                    items: [{
+                      orderItemId: String(form.get("orderItemId") ?? ""),
+                      quantity: Number(form.get("quantity") ?? 1),
+                    }],
+                  }
             : {
                 name: String(form.get("name") ?? ""),
                 address: String(form.get("address") ?? ""),
@@ -288,6 +310,47 @@ export function AdminSectionForms({
         <label className="customer-checkbox"><input name="whatsappFloatingEnabled" type="checkbox" defaultChecked /> Show floating WhatsApp button</label>
         {message ? <p role="status" className="admin-operation-message">{message}</p> : null}
         <button type="submit" disabled={submitting}>{submitting ? "Saving…" : "Save store settings"}</button>
+      </form>
+    );
+  }
+
+  if (section === "campaigns") {
+    return (
+      <form className="admin-operation-form" onSubmit={submitSection}>
+        <label>Campaign name<input name="name" required /></label>
+        <label>Channel
+          <select name="channel" defaultValue="IN_APP">
+            <option value="IN_APP">In-app</option>
+            <option value="EMAIL">Email</option>
+            <option value="WHATSAPP">WhatsApp</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status" defaultValue="DRAFT">
+            <option value="DRAFT">Draft</option>
+            <option value="ACTIVE">Active</option>
+            <option value="PAUSED">Paused</option>
+            <option value="ENDED">Ended</option>
+          </select>
+        </label>
+        <label>Audience<input name="audience" placeholder="All customers" /></label>
+        <label>Subject<input name="subject" /></label>
+        <label>Content<textarea name="content" rows={4} required /></label>
+        {message ? <p role="status" className="admin-operation-message">{message}</p> : null}
+        <button type="submit" disabled={submitting}>{submitting ? "Saving…" : "Create campaign"}</button>
+      </form>
+    );
+  }
+
+  if (section === "returns") {
+    return (
+      <form className="admin-operation-form" onSubmit={submitSection}>
+        <label>Order ID<input name="orderId" required /></label>
+        <label>Order item ID<input name="orderItemId" required /></label>
+        <label>Quantity<input name="quantity" type="number" min="1" defaultValue="1" required /></label>
+        <label>Reason<textarea name="reason" rows={4} required /></label>
+        {message ? <p role="status" className="admin-operation-message">{message}</p> : null}
+        <button type="submit" disabled={submitting}>{submitting ? "Saving…" : "Create return request"}</button>
       </form>
     );
   }

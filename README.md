@@ -49,3 +49,14 @@ database. Paystack card payments use test mode by default. Keep `PAYSTACK_MODE=t
 until sandbox testing has passed. Live mode requires a live Paystack secret
 key and a webhook signing secret; provider credentials are never placed in
 client-side code.
+
+
+
+
+
+postgresql://postgres.bhpujfmditrtiqyulnio:[YOUR-DATABASE-PASSWORD]@aws-1-eu-west-2.pooler.supabase.com:6543/postgres   = transaction
+
+postgresql://postgres.bhpujfmditrtiqyulnio:[YOUR-DATABASE-PASSWORD]@aws-1-eu-west-2.pooler.supabase.com:5432/postgres
+
+
+
