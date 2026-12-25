@@ -528,6 +528,7 @@ model InventoryBalance {
   onHandQuantity    Int                @default(0)
   reservedQuantity  Int                @default(0)
   reorderLevel      Int                @default(0)
+  stockConfirmed    Boolean            @default(false)
   updatedAt         DateTime           @updatedAt @db.Timestamptz(6)
   variant           ProductVariant     @relation(fields: [variantId], references: [id], onDelete: Restrict)
   location          InventoryLocation  @relation(fields: [locationId], references: [id], onDelete: Restrict)

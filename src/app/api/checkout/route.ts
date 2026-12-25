@@ -133,8 +133,11 @@ export async function POST(request: NextRequest) {
           const availableBalance = variant.inventoryBalances.find(
             (balance) => balance.onHandQuantity - balance.reservedQuantity >= quantity,
           );
+          const stockConfirmed = variant.inventoryBalances.every(
+            (balance) => balance.stockConfirmed,
+          );
 
-          if (!availableBalance) {
+          if (stockConfirmed && !availableBalance) {
             throw new Error(`Insufficient stock for ${variant.product.name}.`);
           }
 
@@ -158,20 +161,22 @@ export async function POST(request: NextRequest) {
             },
           });
 
-          await transaction.inventoryBalance.update({
-            where: { id: availableBalance.id },
-            data: { reservedQuantity: { increment: quantity } },
-          });
+          if (stockConfirmed && availableBalance) {
+            await transaction.inventoryBalance.update({
+              where: { id: availableBalance.id },
+              data: { reservedQuantity: { increment: quantity } },
+            });
 
-          await transaction.stockReservation.create({
-            data: {
-              orderItemId: orderItem.id,
-              inventoryBalanceId: availableBalance.id,
-              quantity,
-              status: "ACTIVE",
-              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
-            },
-          });
+            await transaction.stockReservation.create({
+              data: {
+                orderItemId: orderItem.id,
+                inventoryBalanceId: availableBalance.id,
+                quantity,
+                status: "ACTIVE",
+                expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+              },
+            });
+          }
         }
 
         const payment = await transaction.payment.create({

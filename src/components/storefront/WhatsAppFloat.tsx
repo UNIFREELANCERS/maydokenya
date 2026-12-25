@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 export function WhatsAppFloat() {
   const [number, setNumber] = useState("254717582998");
@@ -34,7 +35,7 @@ export function WhatsAppFloat() {
       rel="noreferrer"
       aria-label="Chat with MAYDO on WhatsApp"
     >
-      <span aria-hidden="true">WA</span>
+      <Image src="/whatsapp.svg" alt="" width={30} height={30} aria-hidden="true" />
     </a>
   );
 }

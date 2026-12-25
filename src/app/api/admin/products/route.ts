@@ -102,6 +102,7 @@ export async function POST(request: NextRequest) {
           onHandQuantity: data.onHandQuantity ?? 0,
           reservedQuantity: 0,
           reorderLevel: data.reorderLevel ?? 5,
+          stockConfirmed: true,
         },
       });
 

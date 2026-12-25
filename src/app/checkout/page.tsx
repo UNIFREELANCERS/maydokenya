@@ -12,6 +12,7 @@ type CartVariant = {
   price: string;
   stock: number;
   sku: string;
+  stockConfirmed: boolean;
 };
 
 export default function CheckoutPage() {
@@ -50,7 +51,8 @@ export default function CheckoutPage() {
 
   const subtotal = lines.reduce((total, line) => total + Number(line.item.price) * line.quantity, 0);
   const stockError = lines.find((line) =>
-    line.item.stock <= 0 || line.quantity > line.item.stock,
+    line.item.stockConfirmed &&
+    (line.item.stock <= 0 || line.quantity > line.item.stock),
   );
 
   function submitCheckout(event: FormEvent<HTMLFormElement>) {
@@ -137,7 +139,7 @@ export default function CheckoutPage() {
             <h2>Order summary</h2>
             {lines.map((line) => (
               <div key={line.item.variantId}>
-                <span>{line.item.name} × {line.quantity}{line.item.stock <= 0 ? " — low stock / awaiting confirmation" : line.quantity > line.item.stock ? ` — only ${line.item.stock} available` : ""}</span>
+                <span>{line.item.name} × {line.quantity}{line.item.stockConfirmed && line.item.stock <= 0 ? " — out of stock" : line.item.stockConfirmed && line.quantity > line.item.stock ? ` — only ${line.item.stock} available` : " — available for ordering"}</span>
                 <strong>KES {(Number(line.item.price) * line.quantity).toLocaleString("en-KE")}</strong>
               </div>
             ))}

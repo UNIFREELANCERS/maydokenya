@@ -87,6 +87,7 @@ export function CartContent() {
         <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
         <p>Delivery, taxes and payment method are confirmed at checkout.</p>
         <Link className="button button-primary" href="/checkout">Continue to checkout</Link>
+        <Link className="cart-pay-online" href="/checkout">Pay online with Paystack</Link>
         <Link href="/shop">Continue shopping</Link>
       </aside>
     </div>

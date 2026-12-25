@@ -98,6 +98,9 @@ export async function PATCH(
               ...(parsed.data.reorderLevel !== undefined
                 ? { reorderLevel: parsed.data.reorderLevel }
                 : {}),
+              stockConfirmed:
+                parsed.data.onHandQuantity !== undefined ||
+                parsed.data.reorderLevel !== undefined
             },
           });
         }

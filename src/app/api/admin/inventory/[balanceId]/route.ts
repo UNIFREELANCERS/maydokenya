@@ -37,6 +37,7 @@ export async function POST(
       where: { id: balanceId },
       data: {
         onHandQuantity: nextQuantity,
+        stockConfirmed: true,
         ...(parsed.data.reorderLevel !== undefined
           ? { reorderLevel: parsed.data.reorderLevel }
           : {}),

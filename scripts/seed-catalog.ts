@@ -206,6 +206,7 @@ async function main() {
           onHandQuantity: 0,
           reservedQuantity: 0,
           reorderLevel: 5,
+          stockConfirmed: false,
         },
         update: { reorderLevel: 5 },
       });

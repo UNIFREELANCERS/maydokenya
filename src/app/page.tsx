@@ -7,6 +7,7 @@ import { SpecialOffers } from "@/components/home/SpecialOffers";
 import { WhyShopWithUs } from "@/components/home/WhyShopWithUs";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { Footer } from "@/components/layout/Footer";
+import { StoreInformationStrip } from "@/components/home/StoreInformationStrip";
 
 export const instant = false;
 
@@ -21,6 +22,7 @@ export default function Home() {
         <PopularProducts />
         <SpecialOffers />
         <WhyShopWithUs />
+        <StoreInformationStrip />
         <NewsletterSection />
       </main>
       <Footer />

@@ -27,6 +27,7 @@ export function WishlistContent() {
         price: string;
         stock: number;
         sku: string;
+        stockConfirmed: boolean;
       }> }) => {
         setDatabaseProducts((result.items ?? []).map((item) => ({
           id: item.productId,
@@ -40,6 +41,7 @@ export function WishlistContent() {
           compareAtPrice: null,
           image: item.image,
           stock: item.stock,
+          stockConfirmed: item.stockConfirmed,
           sku: item.sku,
         })));
       })

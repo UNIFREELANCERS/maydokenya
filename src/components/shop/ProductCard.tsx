@@ -26,8 +26,8 @@ export function ProductCard({ product }: ProductCardProps) {
     ? product.compareAtPrice ? Number(product.compareAtPrice) : undefined
     : product.originalPrice;
   const badge = catalogueProduct
-    ? product.stock <= 0
-      ? "Stock unverified"
+    ? !product.stockConfirmed
+      ? "Available"
       : product.stock <= 5
         ? `Low stock · ${product.stock}`
         : `In stock · ${product.stock}`

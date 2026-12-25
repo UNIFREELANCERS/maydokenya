@@ -13,6 +13,7 @@ export type CatalogueProduct = {
   compareAtPrice: string | null;
   image: string | null;
   stock: number;
+  stockConfirmed: boolean;
   sku: string;
 };
 
@@ -64,6 +65,9 @@ export async function listCatalogueProducts(options?: {
       (total, balance) => total + balance.onHandQuantity - balance.reservedQuantity,
       0,
     ) ?? 0;
+    const stockConfirmed = variant?.inventoryBalances.every(
+      (balance) => balance.stockConfirmed,
+    ) ?? false;
 
     return {
       id: product.id,
@@ -77,6 +81,7 @@ export async function listCatalogueProducts(options?: {
       compareAtPrice: variant?.compareAtPrice?.toString() ?? null,
       image: product.images[0]?.secureUrl ?? null,
       stock,
+      stockConfirmed,
       sku: variant?.sku ?? "",
     };
   });
@@ -113,6 +118,9 @@ export async function getCatalogueProduct(slug: string) {
     stock: variant.inventoryBalances.reduce(
       (total, balance) => total + balance.onHandQuantity - balance.reservedQuantity,
       0,
+    ),
+    stockConfirmed: variant.inventoryBalances.every(
+      (balance) => balance.stockConfirmed,
     ),
   }));
 

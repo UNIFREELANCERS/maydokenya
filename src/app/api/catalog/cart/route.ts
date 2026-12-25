@@ -36,6 +36,9 @@ export async function GET(request: NextRequest) {
         (total, balance) => total + balance.onHandQuantity - balance.reservedQuantity,
         0,
       ),
+      stockConfirmed: variant.inventoryBalances.every(
+        (balance) => balance.stockConfirmed,
+      ),
       sku: variant.sku,
     })),
   });

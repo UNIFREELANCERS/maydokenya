@@ -46,11 +46,13 @@ export default async function ProductDetailPage({ params }: ProductRouteProps) {
               <del>KSh {Number(defaultVariant.compareAtPrice).toLocaleString("en-KE")}</del>
             ) : null}
             <p className={`stock-state ${defaultVariant && defaultVariant.stock > 0 ? "in-stock" : "unverified"}`}>
-              {defaultVariant && defaultVariant.stock > 0
-                ? defaultVariant.stock <= 5
+              {defaultVariant?.stockConfirmed
+                ? defaultVariant.stock > 0 && defaultVariant.stock <= 5
                   ? `Low stock · ${defaultVariant.stock} available`
-                  : `In stock · ${defaultVariant.stock} available`
-                : "Stock availability awaiting confirmation"}
+                  : defaultVariant.stock > 0
+                    ? `In stock · ${defaultVariant.stock} available`
+                    : "Out of stock"
+                : "Available for ordering"}
             </p>
             <p className="product-detail-description">{product.description}</p>
             <div className="product-detail-actions">
