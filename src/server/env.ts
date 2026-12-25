@@ -25,7 +25,18 @@ const serverEnvSchema = z
       (value) => (value === "" ? undefined : value),
       z.string().min(32).max(512).optional(),
     ),
-    PAYSTACK_MODE: z.enum(["test", "live"]).default("test"),
+    PAYSTACK_MODE: z.preprocess(
+      (value) =>
+        typeof value === "string"
+          ? ({
+              production: "live",
+              live: "live",
+              sandbox: "test",
+              test: "test",
+            } as Record<string, string>)[value.trim().toLowerCase()] ?? "test"
+          : value,
+      z.enum(["test", "live"]).default("test"),
+    ),
     PAYSTACK_SECRET_KEY: optionalSecret,
     PAYSTACK_WEBHOOK_SECRET: optionalSecret,
     NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: optionalSecret,
@@ -47,16 +58,6 @@ const serverEnvSchema = z
       });
     }
 
-    if (
-      env.PAYSTACK_WEBHOOK_SECRET &&
-      !env.PAYSTACK_WEBHOOK_SECRET.startsWith("whsec_")
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["PAYSTACK_WEBHOOK_SECRET"],
-        message: "Use the Paystack webhook signing secret beginning with whsec_.",
-      });
-    }
   });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

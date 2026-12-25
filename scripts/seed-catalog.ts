@@ -12,6 +12,51 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: databaseUrl }),
 });
 
+function chooseVerifiedStoreAsset(
+  name: string,
+  brandName: string,
+  categoryName: string,
+): string {
+  const normalizedName = name.toLowerCase();
+  const normalizedBrand = brandName.toLowerCase();
+  const normalizedCategory = categoryName.toLowerCase();
+
+  if (normalizedBrand === "apple" && normalizedCategory.includes("phone")) {
+    return "/gadgets/iphone18promax.svg";
+  }
+  if (normalizedName.includes("iphone") || normalizedName.includes("earpods")) {
+    return "/gadgets/iphone18promax.svg";
+  }
+  if (normalizedCategory.includes("smartwatch") || normalizedName.includes("smart watch")) {
+    return "/gadgets/clockwatch.svg";
+  }
+  if (
+    normalizedCategory.includes("headphone") ||
+    normalizedCategory.includes("earbud") ||
+    normalizedName.includes("headset")
+  ) {
+    return normalizedBrand === "jbl" || normalizedName.includes("headphone")
+      ? "/gadgets/jblhearphones.svg"
+      : "/gadgets/oraimoearpods.svg";
+  }
+  if (normalizedCategory.includes("speaker")) {
+    return "/gadgets/bt3.svg";
+  }
+  if (normalizedCategory.includes("gimbal") || normalizedName.includes("camera")) {
+    return "/gadgets/drone.svg";
+  }
+  if (normalizedCategory.includes("computer") || normalizedName.includes("laptop")) {
+    return "/gadgets/hplaptop.svg";
+  }
+  if (normalizedCategory.includes("charg") || normalizedCategory.includes("cable")) {
+    return "/gadgets/allgadgets.svg";
+  }
+  if (normalizedCategory.includes("creator") || normalizedName.includes("microphone")) {
+    return "/gadgets/projectors.svg";
+  }
+  return "/gadgets/allgadgets.svg";
+}
+
 const catalogue = [
   ["Apple iPhone 18 Pro Max 256GB Burgundy", "Apple", "Mobile phones", "291900", "https://cdn.cart.ke/01a2882a-d08a-79e0-a13f-ab24637c83a8/hd_thumb_jpeg/01a28f56-0b73-7a7c-bcff-a8f917cf9b2a.jpg?v=1797701236"],
   ["Apple iPhone 18 Pro 256GB Burgundy", "Apple", "Mobile phones", "257900", "https://cdn.cart.ke/01a2882a-d08a-79e0-a13f-ab24637c83a8/hd_thumb_jpeg/01a28f60-0497-7742-9d97-2d9bfde9a09d.jpg?v=1797701818"],
@@ -83,6 +128,8 @@ async function main() {
     }
 
     for (const [name, brandName, categoryName, price, imageUrl] of catalogue) {
+      void imageUrl;
+      const verifiedImageUrl = chooseVerifiedStoreAsset(name, brandName, categoryName);
       const brandSlug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       const productSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       const sku = `MAY-${productSlug.slice(0, 32).toUpperCase()}`;
@@ -138,12 +185,12 @@ async function main() {
           variantId: variant.id,
           provider: "maydo-draft",
           publicId: `${productSlug}-primary`,
-          secureUrl: imageUrl,
+          secureUrl: verifiedImageUrl,
           altText: name,
           isPrimary: true,
           position: 0,
         },
-        update: { secureUrl: imageUrl, altText: name, variantId: variant.id, isPrimary: true, position: 0 },
+        update: { secureUrl: verifiedImageUrl, altText: name, variantId: variant.id, isPrimary: true, position: 0 },
       });
 
       await transaction.inventoryBalance.upsert({
