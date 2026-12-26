@@ -87,7 +87,7 @@ export function ProductCard({ product }: ProductCardProps) {
               router.push(`/checkout?variant=${encodeURIComponent(product.variantId)}`);
             }}
           >
-            Pay online with Paystack
+            Pay Securely Online
           </button>
         ) : null}
         {catalogueProduct ? (

@@ -107,7 +107,7 @@ export function AccountForm({ googleAuthEnabled }: { googleAuthEnabled: boolean 
 
         await fetch("/api/account/ensure", { method: "POST" });
         setFeedback({ kind: "success", message: "Your account is ready. You are signed in." });
-        router.push("/");
+        router.push("/account/dashboard");
         router.refresh();
       } else {
         const result = await authClient.signIn.email({ email, password: submittedPassword });
@@ -118,7 +118,7 @@ export function AccountForm({ googleAuthEnabled }: { googleAuthEnabled: boolean 
         }
 
         await fetch("/api/account/ensure", { method: "POST" });
-        router.push("/");
+        router.push("/account/dashboard");
         router.refresh();
       }
     } catch (error) {

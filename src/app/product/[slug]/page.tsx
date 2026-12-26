@@ -61,7 +61,7 @@ export default async function ProductDetailPage({ params }: ProductRouteProps) {
               ) : null}
               {defaultVariant ? (
                 <Link className="button pay-online-detail-button" href={`/checkout?variant=${defaultVariant.id}`}>
-                  Pay online with Paystack
+                  Pay Securely Online
                 </Link>
               ) : null}
               {defaultVariant ? (
